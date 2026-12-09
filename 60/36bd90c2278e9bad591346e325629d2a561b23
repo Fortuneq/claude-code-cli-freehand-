@@ -1,0 +1,389 @@
+utils/harnessMode.ts
+  s_24599a63add033::t_7c3c1596644497 56-63
+  s_24599a63add033::t_1397d2888980d8 1-55,64
+utils/providerBootstrap.ts
+  s_24599a63add033::t_7c3c1596644497 23-26
+  s_24599a63add033::t_63a487fda146f4 1-22,27-28
+main.tsx
+  s_24599a63add033::t_7c3c1596644497 57-58,978,995,1011-1023,1981-1982,2591-2592,2613-2614
+BUILD.md
+  s_24599a63add033::t_fbcd703a3ddc56 17,27,44,46,58,60,64,73,84,88,92,94-143,155,157
+  s_24599a63add033::t_88ed67dcca054b 1-16,18-26,28-43,45,47-57,59,61-63,65-72,74-83,85-87,89-91,93,144-154,156,158-167
+utils/model/providerMode.ts
+  s_24599a63add033::t_7c3c1596644497 143-149
+  s_24599a63add033::t_5b2c2a452802c1 1-142,150-154
+.gitignore
+  s_24599a63add033::t_f04adadc296896 1-5
+README.md
+  s_24599a63add033::t_c1a6e16305df4e 23-61
+assistant/AssistantSessionChooser.ts
+  s_24599a63add033::t_857fb7dba62b74 1-17
+assistant/gate.ts
+  s_24599a63add033::t_301a64df17b5ec 1-17
+assistant/index.ts
+  s_24599a63add033::t_1b88cd7302730f 1-17
+assistant/sessionDiscovery.ts
+  s_24599a63add033::t_ae3cf8c64c9e49 1-18
+bin/oc-freehand
+  s_24599a63add033::t_bcfa46b76b81c9 1-22
+bridge/peerSessions.ts
+  s_24599a63add033::t_9ee4e6a6751f4d 1-17
+bridge/webhookSanitizer.ts
+  s_24599a63add033::t_4c58aad747b246 1-17
+bun.lock
+  s_24599a63add033::t_214cabf40e6879 1-1299
+cli/bg.ts
+  s_24599a63add033::t_2f71a37f22dbf0 1-17
+cli/handlers/ant.ts
+  s_24599a63add033::t_d2e4c0dd6f2097 1-17
+cli/handlers/templateJobs.ts
+  s_24599a63add033::t_72f6fbb4760060 1-17
+cli/rollback.ts
+  s_24599a63add033::t_98934ef7f7937d 1-17
+cli/transports/Transport.ts
+  s_24599a63add033::t_c913f11db0a107 1-18
+cli/up.ts
+  s_24599a63add033::t_27e1ebbb1fc0a9 1-17
+commands/agents-platform/index.ts
+  s_24599a63add033::t_40bb34611239ef 1-17
+commands/assistant/assistant.ts
+  s_24599a63add033::t_68642f99ee5e10 1-17
+commands/assistant/index.ts
+  s_24599a63add033::t_94c8bcaeb4e750 1-17
+commands/buddy/index.ts
+  s_24599a63add033::t_037590f42a673a 1-17
+commands/force-snip.ts
+  s_24599a63add033::t_b01208a325aaa8 1-17
+commands/fork/index.ts
+  s_24599a63add033::t_9753f90e814b27 1-17
+commands/install-github-app/types.ts
+  s_24599a63add033::t_bedbc1c9497482 1-20
+commands/peers/index.ts
+  s_24599a63add033::t_921d79826c6230 1-17
+commands/plugin/types.ts
+  s_24599a63add033::t_07698ed97a8cd8 1-20
+commands/plugin/unifiedTypes.ts
+  s_24599a63add033::t_45fd2ebf2fa4b8 1-18
+commands/proactive.ts
+  s_24599a63add033::t_c18f01094343bc 1-17
+commands/remoteControlServer/index.ts
+  s_24599a63add033::t_c617ea2651ddbf 1-17
+commands/subscribe-pr.ts
+  s_24599a63add033::t_54ed504d0a7eef 1-17
+commands/torch.ts
+  s_24599a63add033::t_d34531b3d2e326 1-17
+commands/workflows/index.ts
+  s_24599a63add033::t_721a0cb91fd592 1-17
+components/AntModelSwitchCallout.ts
+  s_24599a63add033::t_192e943653c670 1-17
+components/FeedbackSurvey/useFrustrationDetection.ts
+  s_24599a63add033::t_65424832d4b28c 1-17
+components/FeedbackSurvey/utils.ts
+  s_24599a63add033::t_fb7f4e05f74828 1-19
+components/Spinner/types.ts
+  s_24599a63add033::t_106a9eb24408b9 1-19
+components/UndercoverAutoCallout.ts
+  s_24599a63add033::t_f92137ed05570f 1-17
+components/agents/SnapshotUpdateDialog.ts
+  s_24599a63add033::t_bf866af0473de7 1-17
+components/agents/new-agent-creation/types.ts
+  s_24599a63add033::t_518c757ac3d7b5 1-18
+components/mcp/types.ts
+  s_24599a63add033::t_4ff76adad35068 1-24
+components/messages/SnipBoundaryMessage.ts
+  s_24599a63add033::t_e91b5d4abaad9a 1-17
+components/messages/UserCrossSessionMessage.ts
+  s_24599a63add033::t_dcbb64c65d08b1 1-17
+components/messages/UserForkBoilerplateMessage.ts
+  s_24599a63add033::t_89ef054d2340b0 1-17
+components/messages/UserGitHubWebhookMessage.ts
+  s_24599a63add033::t_e598474c9c3b5e 1-17
+components/permissions/MonitorPermissionRequest/MonitorPermissionRequest.ts
+  s_24599a63add033::t_28b59986d4b7ab 1-17
+components/permissions/ReviewArtifactPermissionRequest/ReviewArtifactPermissionRequest.ts
+  s_24599a63add033::t_8a9a4cb0a862d5 1-17
+components/tasks/MonitorMcpDetailDialog.ts
+  s_24599a63add033::t_ef394ecf1a5a77 1-17
+components/tasks/WorkflowDetailDialog.ts
+  s_24599a63add033::t_4bfb294a396c5d 1-17
+components/ui/option.ts
+  s_24599a63add033::t_d2f144db539f66 1-18
+components/wizard/types.ts
+  s_24599a63add033::t_48e52738ab1604 1-20
+constants/freehandPrompt.ts
+  s_24599a63add033::t_cddb629dfb1abd 1-36
+constants/prompts.ts
+  s_24599a63add033::t_e5c81a97a5d08b 49-50,452-455
+constants/querySource.ts
+  s_24599a63add033::t_194a6ed4fd71ed 1-18
+context.ts
+  s_24599a63add033::t_a4933fc2ef4b38 15,124-128,172
+coordinator/workerAgent.ts
+  s_24599a63add033::t_6c943350db2dee 1-17
+daemon/main.ts
+  s_24599a63add033::t_362816dbd92af3 1-17
+daemon/workerRegistry.ts
+  s_24599a63add033::t_2ac3766b9e3dde 1-17
+docs/FREEHAND.md
+  s_24599a63add033::t_86885709c720fd 1-65
+entrypoints/cli.tsx
+  s_24599a63add033::t_509e01086738df 44-55
+entrypoints/sdk/controlTypes.ts
+  s_24599a63add033::t_07635fa7b50bb3 1-29
+entrypoints/sdk/coreTypes.generated.ts
+  s_24599a63add033::t_beab82422821fb 1-17
+entrypoints/sdk/runtimeTypes.ts
+  s_24599a63add033::t_b1c38b167bf5f2 1-35
+entrypoints/sdk/sdkUtilityTypes.ts
+  s_24599a63add033::t_ed527419425952 1-18
+entrypoints/sdk/settingsTypes.generated.ts
+  s_24599a63add033::t_c1faecab19aedc 1-18
+entrypoints/sdk/toolTypes.ts
+  s_24599a63add033::t_3f854cd8222d0b 1-17
+environment-runner/main.ts
+  s_24599a63add033::t_02955d7ca9b0fd 1-17
+global.d.ts
+  s_24599a63add033::t_ba8b88452724b6 1-2
+hooks/notifs/useAntOrgWarningNotification.ts
+  s_24599a63add033::t_f2317cad59fd19 1-17
+ink/cursor.ts
+  s_24599a63add033::t_a570a83fde003b 1-18
+ink/devtools.ts
+  s_24599a63add033::t_dc7399dd705922 1-17
+ink/events/paste-event.ts
+  s_24599a63add033::t_015c057f778b45 1-18
+ink/events/resize-event.ts
+  s_24599a63add033::t_bba7794e4a480f 1-18
+jobs/classifier.ts
+  s_24599a63add033::t_00731b921bd638 1-17
+keybindings/types.ts
+  s_24599a63add033::t_76db5e4d446b37 1-23
+memdir/memoryShapeTelemetry.ts
+  s_24599a63add033::t_c7fc64362c84f4 1-17
+package.json
+  s_24599a63add033::t_680d6a43d3e185 1-111
+proactive/index.ts
+  s_24599a63add033::t_734d4c5ca8f1ad 1-17
+proactive/useProactive.ts
+  s_24599a63add033::t_5f00da1bb0f7aa 1-17
+query/transitions.ts
+  s_24599a63add033::t_2a647d84f8056e 1-19
+scripts/build.ts
+  s_24599a63add033::t_7dc36385b46f48 1-70
+scripts/stubgen.py
+  s_24599a63add033::t_fe4acf6cf95a51 1-100
+self-hosted-runner/main.ts
+  s_24599a63add033::t_fad0f25b807013 1-17
+server/backends/dangerousBackend.ts
+  s_24599a63add033::t_617216a830f1f3 1-17
+server/connectHeadless.ts
+  s_24599a63add033::t_c94f221439d80a 1-17
+server/lockfile.ts
+  s_24599a63add033::t_3c7860675a8cf5 1-17
+server/parseConnectUrl.ts
+  s_24599a63add033::t_abf015ef2a59aa 1-17
+server/server.ts
+  s_24599a63add033::t_218d6b3e1c3093 1-17
+server/serverBanner.ts
+  s_24599a63add033::t_7894a9b5845047 1-17
+server/serverLog.ts
+  s_24599a63add033::t_b2c0e5599929f5 1-17
+server/sessionManager.ts
+  s_24599a63add033::t_6fb52c96b2bae9 1-17
+services/api/claude.ts
+  s_24599a63add033::t_b7a8cbd95b43da 20,1361-1369
+services/compact/cachedMCConfig.ts
+  s_24599a63add033::t_760004108bf0fa 1-17
+services/compact/cachedMicrocompact.ts
+  s_24599a63add033::t_1effcc48b65865 1-17
+services/compact/reactiveCompact.ts
+  s_24599a63add033::t_3c1e5eb723d4f7 1-17
+services/compact/snipCompact.ts
+  s_24599a63add033::t_b7159262b3d40e 1-17
+services/compact/snipProjection.ts
+  s_24599a63add033::t_29418e575273ea 1-17
+services/contextCollapse/index.ts
+  s_24599a63add033::t_40b8e1bd89a902 1-17
+services/contextCollapse/operations.ts
+  s_24599a63add033::t_bcb75abcc85f31 1-17
+services/contextCollapse/persist.ts
+  s_24599a63add033::t_4c17cee06376f1 1-17
+services/lsp/types.ts
+  s_24599a63add033::t_eb77b3889aad9e 1-20
+services/oauth/types.ts
+  s_24599a63add033::t_5f52852595c910 1-28
+services/sessionTranscript/sessionTranscript.ts
+  s_24599a63add033::t_4ee914df444a0b 1-17
+services/skillSearch/featureCheck.ts
+  s_24599a63add033::t_677c6e5e23fa84 1-17
+services/skillSearch/localSearch.ts
+  s_24599a63add033::t_34df6326cf9711 1-17
+services/skillSearch/prefetch.ts
+  s_24599a63add033::t_d4319bd123c51c 1-17
+services/skillSearch/remoteSkillLoader.ts
+  s_24599a63add033::t_1d3720c6ce16e9 1-17
+services/skillSearch/remoteSkillState.ts
+  s_24599a63add033::t_ba6a4da43e1564 1-17
+services/skillSearch/signals.ts
+  s_24599a63add033::t_5b461da899edb0 1-18
+services/skillSearch/telemetry.ts
+  s_24599a63add033::t_3a1b6f0c068b2b 1-17
+services/tips/types.ts
+  s_24599a63add033::t_a2fd36c60f6305 1-19
+skills/bundled/dream.ts
+  s_24599a63add033::t_5b6db174549e6c 1-17
+skills/bundled/hunter.ts
+  s_24599a63add033::t_d9c2329e65dbc0 1-17
+skills/bundled/runSkillGenerator.ts
+  s_24599a63add033::t_ff755f8e4fe536 1-17
+skills/mcpSkills.ts
+  s_24599a63add033::t_cbffd06c84c337 1-17
+ssh/SSHSessionManager.ts
+  s_24599a63add033::t_0232c6eda4a063 1-18
+ssh/createSSHSession.ts
+  s_24599a63add033::t_eaf409714ca2fb 1-18
+stubs/@ant-claude-for-chrome-mcp.ts
+  s_24599a63add033::t_4cf89d10713f09 1-12
+stubs/@ant-computer-use-input.ts
+  s_24599a63add033::t_feb03e332b6c13 1-9
+stubs/@ant-computer-use-mcp.ts
+  s_24599a63add033::t_a1ee499f9bd01c 1-25
+stubs/@ant-computer-use-swift.ts
+  s_24599a63add033::t_4d6d9e44ba88dd 1-8
+tasks/LocalWorkflowTask/LocalWorkflowTask.ts
+  s_24599a63add033::t_dca83f21271a27 1-18
+tasks/MonitorMcpTask/MonitorMcpTask.ts
+  s_24599a63add033::t_ac9edc1e99d6de 1-18
+tools.ts
+  s_24599a63add033::t_28daa161b89bd6 2,273-278,356-360,399-402
+tools/CtxInspectTool/CtxInspectTool.ts
+  s_24599a63add033::t_c368a0982df58c 1-17
+tools/DiscoverSkillsTool/prompt.ts
+  s_24599a63add033::t_f06b819f95685e 1-17
+tools/ListPeersTool/ListPeersTool.ts
+  s_24599a63add033::t_fbe12be43f93a4 1-17
+tools/MonitorTool/MonitorTool.ts
+  s_24599a63add033::t_1cf6e5c2cdcbda 1-17
+tools/OverflowTestTool/OverflowTestTool.ts
+  s_24599a63add033::t_a7bd4e7423ce32 1-17
+tools/PushNotificationTool/PushNotificationTool.ts
+  s_24599a63add033::t_ca0a8a47c68284 1-17
+tools/REPLTool/REPLTool.ts
+  s_24599a63add033::t_8dfae0e602d79e 1-17
+tools/ReviewArtifactTool/ReviewArtifactTool.ts
+  s_24599a63add033::t_4f9e4f2d5909ff 1-17
+tools/SendUserFileTool/SendUserFileTool.ts
+  s_24599a63add033::t_d03b44649c2226 1-17
+tools/SendUserFileTool/prompt.ts
+  s_24599a63add033::t_e6e2c07956ee9a 1-17
+tools/SleepTool/SleepTool.ts
+  s_24599a63add033::t_edeba861dd937d 1-17
+tools/SnipTool/SnipTool.ts
+  s_24599a63add033::t_10d244dee45682 1-17
+tools/SnipTool/prompt.ts
+  s_24599a63add033::t_ba2161a1493c66 1-17
+tools/SubscribePRTool/SubscribePRTool.ts
+  s_24599a63add033::t_7955a0e0299f64 1-17
+tools/SuggestBackgroundPRTool/SuggestBackgroundPRTool.ts
+  s_24599a63add033::t_9591ad83a8e388 1-17
+tools/TerminalCaptureTool/TerminalCaptureTool.ts
+  s_24599a63add033::t_c256690af01912 1-17
+tools/TerminalCaptureTool/prompt.ts
+  s_24599a63add033::t_c23c0151dce783 1-17
+tools/TungstenTool/TungstenLiveMonitor.ts
+  s_24599a63add033::t_75bd6cece96190 1-18
+tools/TungstenTool/TungstenTool.ts
+  s_24599a63add033::t_bf4e65900ac99a 1-18
+tools/VerifyPlanExecutionTool/VerifyPlanExecutionTool.ts
+  s_24599a63add033::t_9a30b208809b9c 1-17
+tools/VerifyPlanExecutionTool/constants.ts
+  s_24599a63add033::t_b30adfee6071fe 1-17
+tools/WebBrowserTool/WebBrowserPanel.ts
+  s_24599a63add033::t_e2e32acd48a406 1-17
+tools/WebBrowserTool/WebBrowserTool.ts
+  s_24599a63add033::t_579bcaafd960ff 1-17
+tools/WorkflowTool/WorkflowPermissionRequest.ts
+  s_24599a63add033::t_1fe54b1ed10490 1-17
+tools/WorkflowTool/WorkflowTool.ts
+  s_24599a63add033::t_cd2ce1022e3152 1-17
+tools/WorkflowTool/bundled/index.ts
+  s_24599a63add033::t_0d6d5ccfc56afb 1-17
+tools/WorkflowTool/constants.ts
+  s_24599a63add033::t_7929fca1609025 1-18
+tools/WorkflowTool/createWorkflowCommand.ts
+  s_24599a63add033::t_f8033432832b20 1-17
+tsconfig.json
+  s_24599a63add033::t_42d621a00964eb 1-37
+types/connectorText.ts
+  s_24599a63add033::t_f7129517ead6d9 1-20
+types/fileSuggestion.ts
+  s_24599a63add033::t_5c4d79f313e078 1-18
+types/message.ts
+  s_24599a63add033::t_6eb94212cd9c83 1-61
+types/messageQueueTypes.ts
+  s_24599a63add033::t_bdfd6d3f19ef96 1-19
+types/notebook.ts
+  s_24599a63add033::t_4f9fa71a6cb1af 1-24
+types/statusLine.ts
+  s_24599a63add033::t_032c9979c3c99f 1-18
+types/tools.ts
+  s_24599a63add033::t_433f919ccac2e7 1-29
+types/utils.ts
+  s_24599a63add033::t_4aef4d0d2f1066 1-19
+utils/attributionHooks.ts
+  s_24599a63add033::t_21bda88d7470c3 1-17
+utils/attributionTrailer.ts
+  s_24599a63add033::t_86118e8f53c9de 1-17
+utils/ccshareResume.ts
+  s_24599a63add033::t_6a5eade87c8025 1-17
+utils/eventLoopStallDetector.ts
+  s_24599a63add033::t_c2f309a41f59b2 1-17
+utils/filePersistence/types.ts
+  s_24599a63add033::t_7c16b5361f1935 1-24
+utils/permissions/yolo-classifier-prompts/auto_mode_system_prompt.txt.ts
+  s_24599a63add033::t_b5f9ebcc8d78a8 1-17
+utils/permissions/yolo-classifier-prompts/permissions_anthropic.txt.ts
+  s_24599a63add033::t_e4b5df48b5b6bb 1-17
+utils/permissions/yolo-classifier-prompts/permissions_external.txt.ts
+  s_24599a63add033::t_b3cd6cc826195b 1-17
+utils/postCommitAttribution.ts
+  s_24599a63add033::t_3050522272260a 1-17
+utils/protectedNamespace.ts
+  s_24599a63add033::t_8eec260f9b23a6 1-17
+utils/sdkHeapDumpMonitor.ts
+  s_24599a63add033::t_7e8881cb03b13a 1-17
+utils/secureStorage/types.ts
+  s_24599a63add033::t_2983ba071dfa0b 1-19
+utils/sessionDataUploader.ts
+  s_24599a63add033::t_0bd3044cd242c7 1-17
+utils/sideQuery.ts
+  s_24599a63add033::t_12d7704f6966cc 2,157
+utils/systemThemeWatcher.ts
+  s_24599a63add033::t_efa31f03964380 1-17
+utils/taskSummary.ts
+  s_24599a63add033::t_092e32d727e0e6 1-17
+utils/toolPool.ts
+  s_24599a63add033::t_d18f0221e3b0b9 7,61-68
+utils/udsClient.ts
+  s_24599a63add033::t_b5c88622f2221c 1-17
+utils/udsMessaging.ts
+  s_24599a63add033::t_63fddd33521e8e 1-17
+utils/ultraplan/prompt.txt.ts
+  s_24599a63add033::t_09dca71fd2579e 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6036bd90c2278e9bad591346e325629d2a561b23",
+  "prompts": {},
+  "sessions": {
+    "s_24599a63add033": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b1a999c-b8d5-41b8-981c-e4e6d8a0dc82",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "vlad <Fortuneq@bwg-io.site>"
+    }
+  }
+}
