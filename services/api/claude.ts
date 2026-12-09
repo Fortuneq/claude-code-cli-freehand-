@@ -18,6 +18,7 @@ import type {
   BetaMessageParam as MessageParam,
 } from '@anthropic-ai/sdk/resources/beta/messages/messages.mjs'
 import { isFreeHandMode } from '../../utils/harnessMode.js'
+import { isFreeHandMainQuery, stripCacheControl, syncFreeHandContext } from '../../utils/freehandContext.js'
 import type { TextBlockParam } from '@anthropic-ai/sdk/resources/index.mjs'
 import type { Stream } from '@anthropic-ai/sdk/streaming.mjs'
 import { randomUUID } from 'crypto'
@@ -1701,17 +1702,24 @@ async function* queryModel(
 
     lastRequestBetas = betasParams
 
+    let requestMessages = addCacheBreakpoints(
+      messagesForAPI,
+      enablePromptCaching,
+      options.querySource,
+      useCachedMC,
+      consumedCacheEdits,
+      consumedPinnedEdits,
+      options.skipCacheWrite,
+    )
+    // FreeHand: the JSON file is the source of truth. The model may have
+    // edited it with Bash; append new tool results/turns and send that array.
+    if (isFreeHandMode() && isFreeHandMainQuery(options.querySource)) {
+      requestMessages = syncFreeHandContext(stripCacheControl(requestMessages))
+    }
+
     return {
       model: normalizeModelStringForAPI(options.model),
-      messages: addCacheBreakpoints(
-        messagesForAPI,
-        enablePromptCaching,
-        options.querySource,
-        useCachedMC,
-        consumedCacheEdits,
-        consumedPinnedEdits,
-        options.skipCacheWrite,
-      ),
+      messages: requestMessages,
       system,
       tools: allTools,
       tool_choice: options.toolChoice,

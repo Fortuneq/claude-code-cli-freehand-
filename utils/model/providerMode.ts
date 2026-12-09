@@ -21,7 +21,7 @@ import { execFileSync } from 'child_process'
 export type CliProvider = 'anthropic' | 'opencode'
 
 export const OPENCODE_DEFAULT_BASE_URL = 'https://opencode.ai/inference/go/anthropic'
-export const OPENCODE_DEFAULT_MODEL = 'deepseek-v4-flash'
+export const OPENCODE_DEFAULT_MODEL = 'deepseek-v4.1-flash'
 
 export function normalizeProvider(value: string | null | undefined): CliProvider | null {
   if (!value) return null

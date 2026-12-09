@@ -44,7 +44,7 @@ security add-generic-password -U -s opencode-api -a "$USER" -w
 ```
 
 Ключ также можно передать через `OPENCODE_API_KEY`. Модель задаётся
-`OC_MODEL` (по умолчанию `deepseek-v4-flash`), endpoint — `OPENCODE_BASE_URL`.
+`OC_MODEL` (по умолчанию `deepseek-v4.1-flash`), endpoint — `OPENCODE_BASE_URL`.
 
 ### Режим FreeHand
 
@@ -56,7 +56,9 @@ security add-generic-password -U -s opencode-api -a "$USER" -w
 
 В режиме FreeHand системный промпт заменяется на промпт FreeHand (~200 слов),
 остаётся только инструмент `Bash`, отключаются MCP-инструменты, `CLAUDE.md`,
-авто-память и авто-компакция. Переключаться можно флагами
+авто-память и авто-компакция. Модель получает редактируемый JSON-файл контекста
+(`*.freehand.json`) и может через `Bash` сокращать/переписывать его — следующий
+запрос уходит уже с её версией. Переключаться можно флагами
 `--provider anthropic|opencode` и `--harness claude|freehand`.
 
 ## Технологический стек

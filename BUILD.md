@@ -77,7 +77,7 @@ CLAUDE_CODE_PROVIDER=opencode ./dist/claude-freehand
 ```text
 ANTHROPIC_BASE_URL=https://opencode.ai/inference/go/anthropic
 ANTHROPIC_AUTH_TOKEN=<ключ>
-ANTHROPIC_MODEL=<OC_MODEL | deepseek-v4-flash>
+ANTHROPIC_MODEL=<OC_MODEL | deepseek-v4.1-flash>
 ANTHROPIC_DEFAULT_{OPUS,SONNET,HAIKU}_MODEL=<то же>
 CLAUDE_CODE_SUBAGENT_MODEL=<то же>
 API_TIMEOUT_MS=600000
@@ -118,15 +118,24 @@ curl -s https://opencode.ai/inference/go/v1/models \
 - отключает авто-компакцию (`DISABLE_AUTO_COMPACT`, `DISABLE_COMPACT`);
 - не добавляет служебный SDK-префикс и billing-заголовок в system prompt.
 
-Что **не** делает (важно для честного сравнения харнесов):
+Как работает самоуправление контекстом:
 
-- не реализует саморедактирование транскрипта, как в upstream FreeHand:
-  Claude Code держит живую историю в памяти, поэтому правка JSONL-файла не
-  меняет следующий запрос;
+- модель получает путь к `*.freehand.json` в системном промпте;
+- файл — JSON-массив сообщений Anthropic API (`{"role","content"}`);
+- перед каждым запросом основного цикла харнес читает файл, дописывает новые
+  tool results/ходы и отправляет ровно то, что лежит в файле;
+- если модель через `Bash` отредактировала файл, следующий запрос уходит уже
+  с её версией; результаты инструментов дописываются после её правок.
+
+Чем ещё отличается:
+
+- формат контекста — JSON-массив API-сообщений, а не транскрипт upstream;
 - метр показывается в статусной строке терминала, а не отдельной строкой,
   дописываемой в контекст;
 - просмотр изображений через `{image_part}` не поддерживается — Bash
-  единственный инструмент.
+  единственный инструмент;
+- правки живут в рамках процесса/сессии: при перезапуске файл пересобирается
+  из истории; невалидный JSON откатывается на in-memory историю.
 
 Детали адаптации промпта и отличия от upstream — в
 [`docs/FREEHAND.md`](docs/FREEHAND.md).
