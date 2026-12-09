@@ -17,6 +17,9 @@
  * Linux `secret-tool` as a fallback.
  */
 import { execFileSync } from 'child_process'
+import { existsSync, readFileSync } from 'fs'
+import { homedir } from 'os'
+import { join } from 'path'
 
 export type CliProvider = 'anthropic' | 'opencode'
 
@@ -75,6 +78,22 @@ export function resolveOpenCodeApiKey(): string | null {
   if (process.platform === 'linux') {
     const key = tryExec('secret-tool', ['lookup', 'service', 'opencode-api'])
     if (key) return key
+  }
+
+  // Installer fallback (Linux without secret-tool, or headless setups).
+  const configHome =
+    process.env.XDG_CONFIG_HOME || join(homedir(), '.config')
+  for (const path of [
+    join(configHome, 'claude-freehand', 'opencode.key'),
+    join(homedir(), '.claude', 'opencode.key'),
+  ]) {
+    try {
+      if (!existsSync(path)) continue
+      const key = readFileSync(path, 'utf8').trim()
+      if (key) return key
+    } catch {
+      // ignore
+    }
   }
 
   return null

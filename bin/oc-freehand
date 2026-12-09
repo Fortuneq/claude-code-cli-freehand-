@@ -13,6 +13,13 @@ if [[ ! -x "$BIN" ]]; then
   exit 1
 fi
 
+# Optional per-user config written by install.sh / set-key.sh.
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/claude-freehand/env"
+if [[ -f "$CONFIG" ]]; then
+  # shellcheck disable=SC1090
+  source "$CONFIG"
+fi
+
 # Profiles are defaults; explicit CLI flags take precedence.
 export CLAUDE_CODE_PROVIDER="${CLAUDE_CODE_PROVIDER:-opencode}"
 export CLAUDE_CODE_HARNESS="${CLAUDE_CODE_HARNESS:-freehand}"

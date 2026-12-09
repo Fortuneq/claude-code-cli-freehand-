@@ -63,7 +63,7 @@ if (features.length) console.log(`features: ${features.join(', ')}`)
 if (compile) {
   const outfile = join(OUTDIR, process.env.CLAUDE_CODE_BINARY_NAME ?? 'claude-freehand')
   const proc = Bun.spawnSync(
-    ['bun', 'build', '--compile', join(OUTDIR, 'cli.js'), '--outfile', outfile],
+    [process.execPath, 'build', '--compile', join(OUTDIR, 'cli.js'), '--outfile', outfile],
     { stdout: 'inherit', stderr: 'inherit' },
   )
   if (proc.exitCode !== 0) process.exit(proc.exitCode ?? 1)

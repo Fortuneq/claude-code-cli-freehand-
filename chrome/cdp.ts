@@ -4,9 +4,9 @@
  * If no debug port is open, tries to launch a dedicated Chrome profile.
  */
 import { spawn } from 'child_process'
-import { homedir } from 'os'
-import { join } from 'path'
+
 import WebSocket from 'ws'
+import { getChromeLaunchOptions } from './profiles.js'
 
 export const CHROME_BASE_URL =
   process.env.CLAUDE_CODE_CHROME_URL ?? 'http://127.0.0.1:9222'
@@ -39,8 +39,7 @@ export async function ensureChrome(baseUrl = CHROME_BASE_URL): Promise<void> {
   }
 
   const port = new URL(baseUrl).port || '9222'
-  const profile =
-    process.env.CLAUDE_CODE_CHROME_PROFILE ?? join(homedir(), '.claude', 'chrome-cdp-profile')
+  const { userDataDir, profileDirectory } = getChromeLaunchOptions()
   const chromeBin =
     process.platform === 'darwin'
       ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -51,7 +50,8 @@ export async function ensureChrome(baseUrl = CHROME_BASE_URL): Promise<void> {
       chromeBin,
       [
         `--remote-debugging-port=${port}`,
-        `--user-data-dir=${profile}`,
+        `--user-data-dir=${userDataDir}`,
+        ...(profileDirectory ? [`--profile-directory=${profileDirectory}`] : []),
         '--no-first-run',
         '--no-default-browser-check',
         'about:blank',
