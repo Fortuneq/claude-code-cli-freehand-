@@ -1,0 +1,37 @@
+utils/modifiers.ts
+  s_24599a63add033::t_38173db00f1026 17-18,31-34,36-43
+docs/FREEHAND.md
+  s_24599a63add033::t_b8cce872535513 63,101-118
+  s_24599a63add033::t_d63b7b51534f60 64-66
+utils/freehandContext.ts
+  s_24599a63add033::t_b69946fcf057e8 103-116,131-132
+  s_24599a63add033::t_4bd15772c07c59 117-130
+  s_24599a63add033::t_721d05a6a7feb8 99-102,133-136,139-140,185-214
+tools/BashTool/BashTool.tsx
+  s_24599a63add033::t_38173db00f1026 22,541-546
+constants/freehandPrompt.ts
+  s_24599a63add033::t_35402252a9a98d 19
+BUILD.md
+  s_24599a63add033::t_2c6e3b0a7fc165 135-136,140-145
+  s_24599a63add033::t_d63b7b51534f60 137-139
+services/api/claude.ts
+  s_24599a63add033::t_35402252a9a98d 21,1717-1719
+README.md
+  s_24599a63add033::t_2c6e3b0a7fc165 61-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b26ade8b233f55d40bf85724b89397befb8285d2",
+  "prompts": {},
+  "sessions": {
+    "s_24599a63add033": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3b1a999c-b8d5-41b8-981c-e4e6d8a0dc82",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "vlad <Fortuneq@bwg-io.site>"
+    }
+  }
+}
