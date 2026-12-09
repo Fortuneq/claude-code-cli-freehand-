@@ -1,0 +1,36 @@
+scripts/install-backends.sh
+  s_7d63b4db85a108::t_3bdf6c41bb3f44 1-53
+chrome/profiles.ts
+  s_7d63b4db85a108::t_795234f8bd6e06 1-132
+commands/chrome-mcp/chromeMcp.ts
+  s_7d63b4db85a108::t_81421b5847042b 10-18,42-45,66-67,74-75,80-117,119-144
+  s_7d63b4db85a108::t_9bf14c1db366a2 2-3,118
+  s_7d63b4db85a108::t_ed93f5cb811973 145
+chrome/cdp.ts
+  s_7d63b4db85a108::t_795234f8bd6e06 7,9,42,53-54
+install.sh
+  s_7d63b4db85a108::t_60f1e89e2288a5 1-158
+scripts/build.ts
+  s_7d63b4db85a108::t_60f1e89e2288a5 66
+bin/oc-freehand
+  s_7d63b4db85a108::t_3bdf6c41bb3f44 16-22
+utils/model/providerMode.ts
+  s_7d63b4db85a108::t_3bdf6c41bb3f44 20-22,83-96
+  s_7d63b4db85a108::t_2054a8c8834839 97-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a1878dbf36b4dbf66546989eaeb119cbc1bf9c8f",
+  "prompts": {},
+  "sessions": {
+    "s_7d63b4db85a108": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "910233eb-68f1-4237-a007-ca6c0368aa91",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "vlad <Fortuneq@bwg-io.site>"
+    }
+  }
+}
