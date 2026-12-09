@@ -14,8 +14,8 @@ export function prewarmModifiers(): void {
   // Load module in background
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { prewarm } = require('modifiers-napi') as { prewarm: () => void }
-    prewarm()
+    const { prewarm } = require('modifiers-napi') as { prewarm?: () => void }
+    if (typeof prewarm === 'function') prewarm()
   } catch {
     // Ignore errors during prewarm
   }
@@ -28,9 +28,17 @@ export function isModifierPressed(modifier: ModifierKey): boolean {
   if (process.platform !== 'darwin') {
     return false
   }
-  // Dynamic import to avoid loading native module at top level
-  const { isModifierPressed: nativeIsModifierPressed } =
+  try {
+    // Dynamic import to avoid loading native module at top level.
+    // The npm package is a reserved placeholder without the native binding,
+    // so absence is normal (and must not throw on every Enter in Terminal.app).
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    require('modifiers-napi') as { isModifierPressed: (m: string) => boolean }
-  return nativeIsModifierPressed(modifier)
+    const native = require('modifiers-napi') as {
+      isModifierPressed?: (m: string) => boolean
+    }
+    if (typeof native.isModifierPressed !== 'function') return false
+    return native.isModifierPressed(modifier)
+  } catch {
+    return false
+  }
 }

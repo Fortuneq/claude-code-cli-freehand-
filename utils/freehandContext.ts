@@ -15,7 +15,6 @@
  * The file is created with mode 0600. Override the path for experiments with
  * CLAUDE_CODE_FREEHAND_CONTEXT.
  */
-import { createHash } from 'crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { homedir } from 'os'
 import { dirname, join } from 'path'
@@ -87,20 +86,6 @@ function writeContext(path: string, messages: AnyMessage[]): void {
   }
 }
 
-function hash(value: string): string {
-  return createHash('sha256').update(value).digest('hex')
-}
-
-function readRaw(path: string): string | null {
-  try {
-    return existsSync(path) ? readFileSync(path, 'utf8') : null
-  } catch {
-    return null
-  }
-}
-
-let lastWrittenHash: string | null = null
-
 /**
  * Returns the messages that should actually be sent to the API.
  * `messages` is the harness's normalised in-memory list.
@@ -108,23 +93,51 @@ let lastWrittenHash: string | null = null
 export function syncFreeHandContext(messages: AnyMessage[]): AnyMessage[] {
   const path = getFreeHandContextPath()
 
-  // New session/path: start from live messages and reset the delta counter.
   if (path !== lastPath) {
     lastPath = path
     lastSyncedCount = 0
-    lastWrittenHash = null
+    // Resume/restart: keep an existing editable context and merge in history
+    // messages it does not already contain.
+    const existing = readContext(path)
+    if (existing) {
+      // Trust the file (it may have been edited), but append only messages
+      // that come after its last message in the in-memory history. This keeps
+      // deletions made by the model across restarts.
+      const last = existing[existing.length - 1]
+      const lastKey = last ? fingerprint(last) : null
+      let lastIndex = -1
+      if (lastKey !== null) {
+        for (let i = messages.length - 1; i >= 0; i--) {
+          if (fingerprint(messages[i]) === lastKey) {
+            lastIndex = i
+            break
+          }
+        }
+      }
+      // If the last file message was rewritten by the model, we cannot anchor
+      // the merge; still append the current user turn so it is not dropped.
+      const delta =
+        lastIndex >= 0
+          ? messages.slice(lastIndex + 1)
+          : messages.length > 0 && messages[messages.length - 1]?.role === 'user'
+            ? [messages[messages.length - 1]!]
+            : []
+      const seen = new Set(existing.map(fingerprint))
+      for (const message of delta) {
+        const key = fingerprint(message)
+        if (!seen.has(key)) {
+          existing.push(message)
+          seen.add(key)
+        }
+      }
+      writeContext(path, existing)
+      lastSyncedCount = messages.length
+      return existing
+    }
   }
 
-  const raw = readRaw(path)
-  let base: AnyMessage[] | null = null
-
-  if (lastWrittenHash !== null && raw !== null && hash(raw) !== lastWrittenHash) {
-    // The model (or the user) edited the file since our last write.
-    base = readContext(path)
-  } else if (lastWrittenHash !== null) {
-    // Unchanged: continue from the file, which is the source of truth.
-    base = readContext(path)
-  }
+  // The file is the source of truth: if the model edited it, this is the edit.
+  let base = readContext(path)
 
   if (!base) {
     base = messages.slice()
@@ -146,8 +159,6 @@ export function syncFreeHandContext(messages: AnyMessage[]): AnyMessage[] {
   }
 
   writeContext(path, base)
-  const written = JSON.stringify(base, null, 2) + '\n'
-  lastWrittenHash = hash(written)
   lastSyncedCount = messages.length
   return base
 }
@@ -171,9 +182,38 @@ export function stripCacheControl<T extends { content?: unknown }>(messages: T[]
   })
 }
 
+/**
+ * Add one prompt-cache breakpoint to the last text block before sending.
+ * It is applied to the outgoing copy only, never to the editable file.
+ */
+export function applyFreeHandCacheControl<T extends { content?: unknown }>(messages: T[]): T[] {
+  const out = messages.slice()
+  for (let i = out.length - 1; i >= 0; i--) {
+    const message = out[i]!
+    const content = message.content
+    if (typeof content === 'string') {
+      if (!content) continue
+      out[i] = {
+        ...message,
+        content: [{ type: 'text', text: content, cache_control: { type: 'ephemeral' } }],
+      } as T
+      return out
+    }
+    if (!Array.isArray(content)) continue
+    for (let j = content.length - 1; j >= 0; j--) {
+      const block = content[j] as Record<string, unknown> | null
+      if (!block || block.type !== 'text') continue
+      const blocks = content.slice()
+      blocks[j] = { ...block, cache_control: { type: 'ephemeral' } }
+      out[i] = { ...message, content: blocks } as T
+      return out
+    }
+  }
+  return out
+}
+
 /** Exposed for tests/diagnostics. */
 export function resetFreeHandContextState(): void {
   lastPath = null
   lastSyncedCount = 0
-  lastWrittenHash = null
 }

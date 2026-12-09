@@ -19,6 +19,7 @@ import { splitCommand_DEPRECATED, splitCommandWithOperators } from '../../utils/
 import { extractClaudeCodeHints } from '../../utils/claudeCodeHints.js';
 import { detectCodeIndexingFromCommand } from '../../utils/codeIndexing.js';
 import { isEnvTruthy } from '../../utils/envUtils.js';
+import { isFreeHandMode } from '../../utils/harnessMode.js';
 import { isENOENT, ShellError } from '../../utils/errors.js';
 import { detectFileEncoding, detectLineEndings, getFileModificationTime, writeTextContent } from '../../utils/file.js';
 import { fileHistoryEnabled, fileHistoryTrackEdit } from '../../utils/fileHistory.js';
@@ -537,6 +538,12 @@ export const BashTool = buildTool({
     };
   },
   async checkPermissions(input, context): Promise<PermissionResult> {
+    // FreeHand upstream has no approval prompt: the model runs shell commands
+    // directly. FreeHand mode keeps that behaviour; use a container/VM for
+    // untrusted code. Other harnesses keep the normal permission flow.
+    if (isFreeHandMode()) {
+      return { behavior: 'allow', updatedInput: input };
+    }
     return bashToolHasPermission(input, context);
   },
   renderToolUseMessage,
