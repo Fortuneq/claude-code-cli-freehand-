@@ -20,6 +20,45 @@
 
 ![Реестр инструментов в tools.ts](docs/screenshots/tools-registry.png)
 
+## Сборка и запуск
+
+Репозиторий — исследовательский форк: оболочка Claude Code + профиль провайдера
+OpenCode + режим харнеса FreeHand.
+
+```bash
+bun install
+bun run build:compile
+./bin/oc-freehand
+```
+
+`BUILD.md` — требования, флаги сборки и известные ограничения. `docs/FREEHAND.md`
+— адаптация промпта FreeHand и отличия от upstream.
+
+### Провайдер OpenCode
+
+```bash
+# ключ в macOS Keychain (один раз)
+security add-generic-password -U -s opencode-api -a "$USER" -w
+
+./dist/claude-freehand --provider opencode
+```
+
+Ключ также можно передать через `OPENCODE_API_KEY`. Модель задаётся
+`OC_MODEL` (по умолчанию `deepseek-v4-flash`), endpoint — `OPENCODE_BASE_URL`.
+
+### Режим FreeHand
+
+```bash
+./dist/claude-freehand --harness freehand --provider opencode
+# или сразу оба профиля:
+./bin/oc-freehand
+```
+
+В режиме FreeHand системный промпт заменяется на промпт FreeHand (~200 слов),
+остаётся только инструмент `Bash`, отключаются MCP-инструменты, `CLAUDE.md`,
+авто-память и авто-компакция. Переключаться можно флагами
+`--provider anthropic|opencode` и `--harness claude|freehand`.
+
 ## Технологический стек
 
 | Категория | Технология |

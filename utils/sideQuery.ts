@@ -1,4 +1,5 @@
 import type Anthropic from '@anthropic-ai/sdk'
+import { isFreeHandMode } from './harnessMode.js'
 import type { BetaToolUnion } from '@anthropic-ai/sdk/resources/beta/messages.js'
 import {
   getLastApiCompletionTimestamp,
@@ -153,7 +154,7 @@ export async function sideQuery(opts: SideQueryOptions): Promise<BetaMessage> {
       : [
           {
             type: 'text' as const,
-            text: getCLISyspromptPrefix({
+            text: isFreeHandMode() ? '' : getCLISyspromptPrefix({
               isNonInteractive: false,
               hasAppendSystemPrompt: false,
             }),

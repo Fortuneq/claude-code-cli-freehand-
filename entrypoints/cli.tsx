@@ -41,6 +41,18 @@ async function main(): Promise<void> {
     return;
   }
 
+  // Provider/harness profiles must be selected before the main module graph
+  // is imported: many modules capture env flags at import time.
+  try {
+    const {
+      applyCliProfiles
+    } = await import('../utils/providerBootstrap.js');
+    applyCliProfiles(args);
+  } catch (error) {
+    // biome-ignore lint/suspicious/noConsole:: intentional console output
+    console.error('[profiles]', error instanceof Error ? error.message : error);
+  }
+
   // For all other paths, load the startup profiler
   const {
     profileCheckpoint

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Launcher for the OpenCode + FreeHand build of the Claude Code shell.
+# Override any profile at launch time, e.g.:
+#   oc-freehand --provider anthropic --harness claude
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BIN="${CLAUDE_FREEHAND_BIN:-$ROOT/dist/claude-freehand}"
+
+if [[ ! -x "$BIN" ]]; then
+  echo "Не найден бинарник: $BIN" >&2
+  echo "Соберите его: bun install && bun run build:compile" >&2
+  exit 1
+fi
+
+# Profiles are defaults; explicit CLI flags take precedence.
+export CLAUDE_CODE_PROVIDER="${CLAUDE_CODE_PROVIDER:-opencode}"
+export CLAUDE_CODE_HARNESS="${CLAUDE_CODE_HARNESS:-freehand}"
+# Never replace this research build with an upstream Claude Code release.
+export DISABLE_AUTOUPDATER="${DISABLE_AUTOUPDATER:-1}"
+
+exec "$BIN" "$@"

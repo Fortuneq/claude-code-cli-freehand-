@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "src/*": [
+        "./*"
+      ],
+      "@ant/computer-use-mcp": [
+        "./stubs/@ant-computer-use-mcp.ts"
+      ],
+      "@ant/claude-for-chrome-mcp": [
+        "./stubs/@ant-claude-for-chrome-mcp.ts"
+      ],
+      "@ant/computer-use-input": [
+        "./stubs/@ant-computer-use-input.ts"
+      ],
+      "@ant/computer-use-swift": [
+        "./stubs/@ant-computer-use-swift.ts"
+      ]
+    },
+    "allowJs": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "types": []
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ]
+}

@@ -4,6 +4,7 @@ import uniqBy from 'lodash-es/uniqBy.js'
 import { COORDINATOR_MODE_ALLOWED_TOOLS } from '../constants/tools.js'
 import { isMcpTool } from '../services/mcp/utils.js'
 import type { Tool, ToolPermissionContext, Tools } from '../Tool.js'
+import { isFreeHandMode } from './harnessMode.js'
 
 // MCP tool name suffixes for PR activity subscription. These are lightweight
 // orchestration actions the coordinator calls directly rather than delegating
@@ -57,6 +58,14 @@ export function mergeAndFilterTools(
   assembled: Tools,
   mode: ToolPermissionContext['mode'],
 ): Tools {
+  // FreeHand harness: Bash is the only tool; drop MCP/sdk/startup tools.
+  if (isFreeHandMode()) {
+    return uniqBy(
+      [...initialTools, ...assembled].filter(t => t.name === 'Bash'),
+      'name',
+    )
+  }
+
   // Merge initialTools on top - they take precedence in deduplication.
   // initialTools may include built-in tools (from getTools() in REPL.tsx) which
   // overlap with assembled tools. uniqBy handles this deduplication.

@@ -1,4 +1,5 @@
 // biome-ignore-all assist/source/organizeImports: ANT-ONLY import markers must not be reordered
+import { isFreeHandMode } from './utils/harnessMode.js'
 import { toolMatchesName, type Tool, type Tools } from './Tool.js'
 import { AgentTool } from './tools/AgentTool/AgentTool.js'
 import { SkillTool } from './tools/SkillTool/SkillTool.js'
@@ -269,6 +270,12 @@ export function filterToolsByDenyRules<
 }
 
 export const getTools = (permissionContext: ToolPermissionContext): Tools => {
+  // FreeHand harness: one shell tool. The model builds everything else on top
+  // of Bash, as in upstream FreeHand.
+  if (isFreeHandMode()) {
+    return filterToolsByDenyRules([BashTool], permissionContext)
+  }
+
   // Simple mode: only Bash, Read, and Edit tools
   if (isEnvTruthy(process.env.CLAUDE_CODE_SIMPLE)) {
     // --bare + REPL mode: REPL wraps Bash/Read/Edit/etc inside the VM, so
@@ -346,6 +353,11 @@ export function assembleToolPool(
   permissionContext: ToolPermissionContext,
   mcpTools: Tools,
 ): Tools {
+  // FreeHand harness: no MCP tools, no harness extras — Bash only.
+  if (isFreeHandMode()) {
+    return getTools(permissionContext)
+  }
+
   const builtInTools = getTools(permissionContext)
 
   // Filter out MCP tools that are in the deny list
@@ -384,6 +396,10 @@ export function getMergedTools(
   permissionContext: ToolPermissionContext,
   mcpTools: Tools,
 ): Tools {
+  if (isFreeHandMode()) {
+    return getTools(permissionContext)
+  }
+
   const builtInTools = getTools(permissionContext)
   return [...builtInTools, ...mcpTools]
 }
