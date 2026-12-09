@@ -14,6 +14,8 @@ HOME_DIR="${CLAUDE_FREEHAND_HOME:-$HOME/.local/share/claude-freehand}"
 BIN_DIR="${CLAUDE_FREEHAND_BIN_DIR:-$HOME/.local/bin}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/claude-freehand"
 SRC="$HOME_DIR/src"
+LITE="${CLAUDE_FREEHAND_LITE:-0}"
+SKIP_BUILD="${CLAUDE_FREEHAND_SKIP_BUILD:-0}"
 BUN="$HOME_DIR/bun/bun"
 
 say() { printf '\033[1;36m→\033[0m %s\n' "$*"; }
@@ -38,6 +40,15 @@ esac
 mkdir -p "$HOME_DIR" "$BIN_DIR" "$CONFIG_DIR"
 chmod 700 "$CONFIG_DIR"
 
+AVAIL_KB="$(df -Pk "$HOME_DIR" | awk 'NR==2 {print $4}')"
+if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 900000 ]; then
+  die "Мало свободного места: нужно ~900 МБ, доступно $((AVAIL_KB/1024)) МБ. Освободите диск и повторите."
+fi
+if [ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -lt 1500000 ] && [ "$LITE" != "1" ]; then
+  warn "Свободно $((AVAIL_KB/1024)) МБ — включаю lite-режим (без standalone-бинарника)."
+  LITE=1
+fi
+
 if command -v bun >/dev/null 2>&1; then
   BUN="$(command -v bun)"
   ok "Использую Bun: $BUN"
@@ -61,6 +72,10 @@ else
   ok "Bun установлен: $BUN"
 fi
 
+if [ "$SKIP_BUILD" = "1" ]; then
+  [ -x "$BIN_DIR/oc-freehand" ] || die "Нет установленного oc-freehand для --skip-build"
+  ok "Пропускаю сборку (CLAUDE_FREEHAND_SKIP_BUILD=1)"
+else
 say "Скачиваю исходники ($REPO@$REF)"
 rm -rf "$SRC"
 mkdir -p "$SRC"
@@ -69,12 +84,20 @@ ok "Исходники в $SRC"
 
 say "Ставлю зависимости"
 (cd "$SRC" && PATH="$(dirname "$BUN"):$PATH" "$BUN" install)
-say "Собираю standalone-бинарник (это может занять пару минут)"
-(cd "$SRC" && PATH="$(dirname "$BUN"):$PATH" "$BUN" run build:compile)
-[ -x "$SRC/dist/claude-freehand" ] || die "Сборка не создала dist/claude-freehand"
-
-cp "$SRC/dist/claude-freehand" "$BIN_DIR/claude-freehand"
-chmod +x "$BIN_DIR/claude-freehand"
+if [ "$LITE" = "1" ]; then
+  say "Lite-сборка: dist/cli.js (без 108-МБ standalone)"
+  (cd "$SRC" && PATH="$(dirname "$BUN"):$PATH" "$BUN" run build)
+  [ -f "$SRC/dist/cli.js" ] || die "Сборка не создала dist/cli.js"
+  EXEC_LINE="exec \"$BUN\" \"$SRC/dist/cli.js\" \"\$@\""
+  cp "$SRC/dist/cli.js" "$BIN_DIR/claude-freehand.js"
+else
+  say "Собираю standalone-бинарник (это может занять пару минут)"
+  (cd "$SRC" && PATH="$(dirname "$BUN"):$PATH" "$BUN" run build:compile)
+  [ -x "$SRC/dist/claude-freehand" ] || die "Сборка не создала dist/claude-freehand"
+  cp "$SRC/dist/claude-freehand" "$BIN_DIR/claude-freehand"
+  chmod +x "$BIN_DIR/claude-freehand"
+  EXEC_LINE="exec \"$BIN_DIR/claude-freehand\" \"\$@\""
+fi
 
 cat > "$BIN_DIR/oc-freehand" <<WRAPPER
 #!/usr/bin/env bash
@@ -86,10 +109,12 @@ fi
 export CLAUDE_CODE_PROVIDER="\${CLAUDE_CODE_PROVIDER:-opencode}"
 export CLAUDE_CODE_HARNESS="\${CLAUDE_CODE_HARNESS:-freehand}"
 export DISABLE_AUTOUPDATER="\${DISABLE_AUTOUPDATER:-1}"
-exec "$BIN_DIR/claude-freehand" "\$@"
+$EXEC_LINE
 WRAPPER
 chmod +x "$BIN_DIR/oc-freehand"
-ok "Установлено: $BIN_DIR/oc-freehand"
+ok "Установлено: $BIN_DIR/oc-freehand ($([ "$LITE" = 1 ] && echo lite || echo standalone))"
+
+fi
 
 # ── OpenCode key ────────────────────────────────────────────────────────
 KEY="${OPENCODE_API_KEY:-}"
@@ -112,13 +137,23 @@ if [ -n "$KEY" ]; then
     warn "Не удалось проверить ключ/модели. Сохраняю ключ, модель по умолчанию: $MODEL"
   fi
 
+  KEY_SAVED=0
   if [ "$OS" = "Darwin" ] && command -v security >/dev/null 2>&1; then
-    security add-generic-password -U -s opencode-api -a "$USER" -w "$KEY" >/dev/null
-    ok "Ключ сохранён в macOS Keychain (opencode-api)"
+    if security add-generic-password -U -s opencode-api -a "$USER" -w "$KEY" >/dev/null 2>&1; then
+      ok "Ключ сохранён в macOS Keychain (opencode-api)"
+      KEY_SAVED=1
+    else
+      warn "Keychain не принял ключ (доступ отменён?) — сохраняю в файл"
+    fi
   elif [ "$OS" = "Linux" ] && command -v secret-tool >/dev/null 2>&1; then
-    printf '%s' "$KEY" | secret-tool store --label='OpenCode API key' service opencode-api
-    ok "Ключ сохранён в secret-tool"
-  else
+    if printf '%s' "$KEY" | secret-tool store --label='OpenCode API key' service opencode-api; then
+      ok "Ключ сохранён в secret-tool"
+      KEY_SAVED=1
+    else
+      warn "secret-tool не сохранил ключ — сохраняю в файл"
+    fi
+  fi
+  if [ "$KEY_SAVED" = "0" ]; then
     printf '%s' "$KEY" > "$CONFIG_DIR/opencode.key"
     chmod 600 "$CONFIG_DIR/opencode.key"
     ok "Ключ сохранён в $CONFIG_DIR/opencode.key"
@@ -136,7 +171,7 @@ else
 fi
 
 # ── Optional external Chrome backends ──────────────────────────────────
-if [ -r /dev/tty ] && [ -t 1 ]; then
+if [ -x "$SRC/scripts/install-backends.sh" ] && [ -r /dev/tty ] && [ -t 1 ]; then
   printf 'Установить опциональные Chrome-бэкенды (mcp-chrome/browser-use)? [y/N]: ' > /dev/tty
   IFS= read -r BACKENDS < /dev/tty || true
   case "$BACKENDS" in
@@ -146,7 +181,7 @@ if [ -r /dev/tty ] && [ -t 1 ]; then
   esac
 fi
 
-"$BIN_DIR/claude-freehand" --version >/dev/null
+"$BIN_DIR/oc-freehand" --version >/dev/null
 echo
 ok "Готово"
 echo "  Запуск:  oc-freehand --chrome"

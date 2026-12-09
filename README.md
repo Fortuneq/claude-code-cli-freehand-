@@ -6,6 +6,27 @@
 
 Это исходный код официального инструмента Anthropic **Claude Code CLI**, предназначенный для изучения, исследования и анализа. Claude Code — мощный AI-ассистент для программирования в командной строке, автоматизирующий множество задач разработки.
 
+## Быстрая установка
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Fortuneq/claude-code-cli-freehand-/freehand-opencode/install.sh | bash
+```
+
+Скрипт скачает Bun, соберёт бинарник, положит `oc-freehand` в `~/.local/bin` и
+спросит OpenCode API key (ввод скрыт). Дальше:
+
+```bash
+oc-freehand --chrome
+```
+
+Подробности, lite-режим, профили Chrome и удаление — в [INSTALL.md](INSTALL.md).
+
+## Видео-демо
+
+[![Установка и запуск FreeHand-билда](docs/media/install-demo.gif)](docs/media/install-demo.mp4)
+
+[MP4](docs/media/install-demo.mp4) · [GIF](docs/media/install-demo.gif)
+
 ## Скриншоты
 
 **Интерфейс Claude Code CLI**
@@ -65,7 +86,8 @@ security add-generic-password -U -s opencode-api -a "$USER" -w
 MCP в FreeHand включается по требованию: `/freehand-mcp on` (или
 `/freehand-mcp on chrome-mcp`), выключается `/freehand-mcp off`. Chrome
 встроен: `./bin/oc-freehand --chrome` или `/chrome-mcp` — свой CDP-сервер,
-без расширения и подписки. Голос в этой сборке выключен. Подробности в
+без расширения и подписки. Профили Chrome: `/chrome-mcp profiles`,
+`/chrome-mcp profile "Profile 1"`. Голос в этой сборке выключен. Подробности в
 `BUILD.md`. Переключаться можно флагами
 `--provider anthropic|opencode` и `--harness claude|freehand`.
 

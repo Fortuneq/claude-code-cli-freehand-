@@ -5,6 +5,24 @@
 **FreeHand**. Оболочка (терминальный UI, команды, инструменты) остаётся от
 Claude Code.
 
+## Установка для друзей
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Fortuneq/claude-code-cli-freehand-/freehand-opencode/install.sh | bash
+```
+
+`install.sh` скачивает Bun, исходники, собирает standalone-бинарник, ставит
+`~/.local/bin/oc-freehand` и спрашивает OpenCode API key (скрытый ввод).
+При нехватке места автоматически переходит в lite-режим (`dist/cli.js` + Bun).
+Ключ сохраняется в Keychain / secret-tool / файл. Полная инструкция —
+[`INSTALL.md`](INSTALL.md), видео — [`docs/media/install-demo.mp4`](docs/media/install-demo.mp4).
+
+Опциональные внешние Chrome-бэкенды:
+
+```bash
+~/.local/share/claude-freehand/src/scripts/install-backends.sh all
+```
+
 ## Требования
 
 - **Bun 1.4.5+** (сборка проверена на 1.4.5, macOS arm64).
@@ -194,8 +212,18 @@ Chrome с отдельным профилем (`~/.claude/chrome-cdp-profile`) �
 `chrome_navigate`, `chrome_get_text`, `chrome_evaluate`, `chrome_click`,
 `chrome_fill`, `chrome_screenshot`.
 
+Профили Chrome:
+
+```text
+/chrome-mcp profiles                 # Default, Profile 1, имена, email
+/chrome-mcp profile "Profile 1"      # свой залогиненный профиль (Chrome закрыть)
+/chrome-mcp profile dedicated work   # отдельный ~/.claude/chrome-profiles/work
+/chrome-mcp profile reset
+```
+
 Альтернативы: `/chrome-mcp mcp-chrome` (расширение Chrome) и
-`/chrome-mcp browser-use` (Python CLI). Обе — опциональны.
+`/chrome-mcp browser-use` (Python CLI). Обе — опциональны; установка:
+`scripts/install-backends.sh`.
 
 ## Голос — выключен
 
