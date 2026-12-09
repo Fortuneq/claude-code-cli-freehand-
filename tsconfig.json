@@ -20,6 +20,9 @@
       ],
       "@ant/computer-use-swift": [
         "./stubs/@ant-computer-use-swift.ts"
+      ],
+      "color-diff-napi": [
+        "./native-ts/color-diff/index.ts"
       ]
     },
     "allowJs": true,

@@ -133,6 +133,8 @@ export function applyProviderMode(
   process.env.ANTHROPIC_DEFAULT_SONNET_MODEL = model
   process.env.ANTHROPIC_DEFAULT_HAIKU_MODEL = model
   process.env.CLAUDE_CODE_SUBAGENT_MODEL = model
+  process.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS ??=
+    process.env.OPENCODE_CONTEXT_WINDOW ?? '1000000'
   process.env.API_TIMEOUT_MS ??= '600000'
 
   return 'opencode'
