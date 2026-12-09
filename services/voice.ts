@@ -19,18 +19,29 @@ import { getPlatform } from '../utils/platform.js'
 // startup freeze is worse than a first-press delay.
 type AudioNapi = typeof import('audio-capture-napi')
 let audioNapi: AudioNapi | null = null
-let audioNapiPromise: Promise<AudioNapi> | null = null
+let audioNapiPromise: Promise<AudioNapi | null> | null = null
 
-function loadAudioNapi(): Promise<AudioNapi> {
+function loadAudioNapi(): Promise<AudioNapi | null> {
   audioNapiPromise ??= (async () => {
     const t0 = Date.now()
-    const mod = await import('audio-capture-napi')
-    // vendor/audio-capture-src/index.ts defers require(...node) until the
-    // first function call — trigger it here so timing reflects real cost.
-    mod.isNativeAudioAvailable()
-    audioNapi = mod
-    logForDebugging(`[voice] audio-capture-napi loaded in ${Date.now() - t0}ms`)
-    return mod
+    try {
+      const mod = await import('audio-capture-napi')
+      // The npm package is a reserved placeholder without the native binding.
+      if (typeof mod.isNativeAudioAvailable !== 'function') {
+        throw new Error('audio-capture-napi has no native binding')
+      }
+      // vendor/audio-capture-src/index.ts defers require(...node) until the
+      // first function call — trigger it here so timing reflects real cost.
+      mod.isNativeAudioAvailable()
+      audioNapi = mod
+      logForDebugging(`[voice] audio-capture-napi loaded in ${Date.now() - t0}ms`)
+      return mod
+    } catch (error) {
+      logForDebugging(
+        `[voice] audio-capture-napi unavailable: ${error instanceof Error ? error.message : String(error)}`,
+      )
+      return null
+    }
   })()
   return audioNapiPromise
 }
@@ -240,8 +251,8 @@ export type RecordingAvailability = {
 // signed or cross-architecture binaries (e.g., x64-on-arm64).
 export async function requestMicrophonePermission(): Promise<boolean> {
   const napi = await loadAudioNapi()
-  if (!napi.isNativeAudioAvailable()) {
-    return true // non-native platforms skip this check
+  if (!napi || !napi.isNativeAudioAvailable()) {
+    return true // non-native platforms / no native module: fallback recorder
   }
 
   const started = await startRecording(
@@ -268,7 +279,12 @@ export async function checkRecordingAvailability(): Promise<RecordingAvailabilit
 
   // Native audio module (cpal) handles everything on macOS, Linux, and Windows
   const napi = await loadAudioNapi()
-  if (napi.isNativeAudioAvailable()) {
+  if (napi?.isNativeAudioAvailable()) {
+    return { available: true, reason: null }
+  }
+
+  // ffmpeg fallback (macOS: avfoundation; Linux: pulse/alsa)
+  if (hasCommand('ffmpeg')) {
     return { available: true, reason: null }
   }
 
@@ -342,6 +358,7 @@ export async function startRecording(
   // Try native audio module first (macOS, Linux, Windows via cpal)
   const napi = await loadAudioNapi()
   const nativeAvailable =
+    !!napi &&
     napi.isNativeAudioAvailable() &&
     (process.platform !== 'linux' || (await linuxHasAlsaCards()))
   const useSilenceDetection = options?.silenceDetection !== false
@@ -391,8 +408,60 @@ export async function startRecording(
     return startArecordRecording(onData, onEnd)
   }
 
+  // Fallback: ffmpeg (macOS avfoundation, Linux pulse/alsa).
+  // SoX is still preferred when installed because it supports silence
+  // detection; ffmpeg has no equivalent filter here.
+  if (hasCommand('ffmpeg')) {
+    return startFfmpegRecording(onData, onEnd)
+  }
+
   // Fallback: SoX rec (Linux, or macOS if native module unavailable)
   return startSoxRecording(onData, onEnd, options)
+}
+
+function startFfmpegRecording(
+  onData: (chunk: Buffer) => void,
+  onEnd: () => void,
+): boolean {
+  // Raw PCM: 16 kHz, signed 16-bit little-endian, mono, to stdout.
+  const input =
+    process.platform === 'darwin'
+      ? ['-f', 'avfoundation', '-i', ':0']
+      : ['-f', 'pulse', '-i', 'default']
+  const args = [
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    ...input,
+    '-ar',
+    String(RECORDING_SAMPLE_RATE),
+    '-ac',
+    String(RECORDING_CHANNELS),
+    '-f',
+    's16le',
+    '-acodec',
+    'pcm_s16le',
+    '-',
+  ]
+  const child = spawn('ffmpeg', args, {
+    stdio: ['pipe', 'pipe', 'pipe'],
+  })
+
+  activeRecorder = child
+  child.stdout?.on('data', (chunk: Buffer) => {
+    onData(chunk)
+  })
+  child.stderr?.on('data', () => {})
+  child.on('close', () => {
+    activeRecorder = null
+    onEnd()
+  })
+  child.on('error', err => {
+    logError(err)
+    activeRecorder = null
+    onEnd()
+  })
+  return true
 }
 
 function startSoxRecording(

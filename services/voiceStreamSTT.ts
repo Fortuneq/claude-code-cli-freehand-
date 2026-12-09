@@ -96,6 +96,10 @@ type VoiceStreamMessage =
 // ─── Availability ──────────────────────────────────────────────────────
 
 export function isVoiceStreamAvailable(): boolean {
+  // Local Whisper-compatible endpoint: no Anthropic OAuth required.
+  if (process.env.CLAUDE_CODE_VOICE_STT_URL) {
+    return true
+  }
   // voice_stream uses the same OAuth as Claude Code — available when the
   // user is authenticated with Anthropic (Claude.ai subscriber or has
   // valid OAuth tokens).
@@ -106,12 +110,117 @@ export function isVoiceStreamAvailable(): boolean {
   return tokens !== null && tokens.accessToken !== null
 }
 
+// ─── Local Whisper-compatible STT ───────────────────────────────────────
+//
+// Set CLAUDE_CODE_VOICE_STT_URL to an OpenAI-compatible transcription
+// endpoint, e.g.:
+//   http://127.0.0.1:8000/v1/audio/transcriptions   (whisper.cpp / faster-whisper)
+// Optional: CLAUDE_CODE_VOICE_STT_MODEL (default whisper-1),
+//           CLAUDE_CODE_VOICE_STT_API_KEY (sent as Bearer).
+
+function pcm16ToWav(pcm: Buffer, sampleRate = 16_000, channels = 1): Buffer {
+  const header = Buffer.alloc(44)
+  header.write('RIFF', 0)
+  header.writeUInt32LE(36 + pcm.length, 4)
+  header.write('WAVE', 8)
+  header.write('fmt ', 12)
+  header.writeUInt32LE(16, 16)
+  header.writeUInt16LE(1, 20) // PCM
+  header.writeUInt16LE(channels, 22)
+  header.writeUInt32LE(sampleRate, 24)
+  header.writeUInt32LE(sampleRate * channels * 2, 28)
+  header.writeUInt16LE(channels * 2, 32)
+  header.writeUInt16LE(16, 34)
+  header.write('data', 36)
+  header.writeUInt32LE(pcm.length, 40)
+  return Buffer.concat([header, pcm])
+}
+
+function createLocalVoiceConnection(
+  callbacks: VoiceStreamCallbacks,
+  options: { language?: string } | undefined,
+  url: string,
+): VoiceStreamConnection {
+  const chunks: Buffer[] = []
+  let closed = false
+  let finalizePromise: Promise<FinalizeSource> | null = null
+
+  const connection: VoiceStreamConnection = {
+    send(chunk: Buffer): void {
+      if (closed) return
+      chunks.push(Buffer.from(chunk))
+    },
+    finalize(): Promise<FinalizeSource> {
+      if (finalizePromise) return finalizePromise
+      finalizePromise = (async () => {
+        if (chunks.length === 0) {
+          callbacks.onClose()
+          return 'no_data_timeout'
+        }
+        try {
+          const wav = pcm16ToWav(Buffer.concat(chunks))
+          const form = new FormData()
+          form.append('file', new Blob([wav], { type: 'audio/wav' }), 'audio.wav')
+          form.append(
+            'model',
+            process.env.CLAUDE_CODE_VOICE_STT_MODEL || 'whisper-1',
+          )
+          if (options?.language) form.append('language', options.language)
+          const headers: Record<string, string> = {}
+          const key = process.env.CLAUDE_CODE_VOICE_STT_API_KEY
+          if (key) headers.Authorization = `Bearer ${key}`
+          const response = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: form,
+          })
+          if (!response.ok) {
+            throw new Error(`local STT HTTP ${String(response.status)}`)
+          }
+          const payload = (await response.json()) as {
+            text?: string
+            transcript?: string
+            result?: { text?: string }
+          }
+          const text = payload.text ?? payload.transcript ?? payload.result?.text ?? ''
+          if (text) callbacks.onTranscript(text, true)
+          callbacks.onClose()
+          return 'post_closestream_endpoint'
+        } catch (error) {
+          logError(error as Error)
+          callbacks.onError(
+            `Local STT failed: ${error instanceof Error ? error.message : String(error)}`,
+            { fatal: true },
+          )
+          callbacks.onClose()
+          return 'ws_close'
+        }
+      })()
+      return finalizePromise
+    },
+    close(): void {
+      closed = true
+    },
+    isConnected(): boolean {
+      return !closed
+    },
+  }
+  return connection
+}
+
 // ─── Connection ────────────────────────────────────────────────────────
 
 export async function connectVoiceStream(
   callbacks: VoiceStreamCallbacks,
   options?: { language?: string; keyterms?: string[] },
 ): Promise<VoiceStreamConnection | null> {
+  const localUrl = process.env.CLAUDE_CODE_VOICE_STT_URL
+  if (localUrl) {
+    const connection = createLocalVoiceConnection(callbacks, options, localUrl)
+    callbacks.onReady(connection)
+    return connection
+  }
+
   // Ensure OAuth token is fresh before connecting
   await checkAndRefreshOAuthTokenIfNeeded()
 

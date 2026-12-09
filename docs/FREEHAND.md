@@ -80,9 +80,11 @@ CLAUDE_CODE_DISABLE_CLAUDE_MDS=1
 
 - `constants/prompts.ts:getSystemPrompt()` возвращает промпт FreeHand;
 - `tools.ts:getTools()` и `utils/toolPool.ts:mergeAndFilterTools()` оставляют
-  только `Bash` (MCP- и SDK-инструменты отбрасываются);
+  только `Bash` по умолчанию; MCP-инструменты включаются на сессию командой
+  `/freehand-mcp on [servers]` (по умолчанию в контекст не попадают);
 - `context.ts` не добавляет git-снимок и `CLAUDE.md`;
 - `services/api/claude.ts` не добавляет `AGENT_SDK_PREFIX` и billing-заголовок;
+- `/chrome-mcp` динамически подключает Chrome MCP (mcp-chrome/browser-use);
 - `utils/freehandContext.ts` синхронизирует редактируемый контекст.
 
 ## Проверка

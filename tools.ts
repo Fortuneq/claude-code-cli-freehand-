@@ -1,5 +1,7 @@
 // biome-ignore-all assist/source/organizeImports: ANT-ONLY import markers must not be reordered
 import { isFreeHandMode } from './utils/harnessMode.js'
+import { isFreeHandMcpEnabled, isFreeHandMcpToolAllowed } from './utils/freehandMcp.js'
+import { isMcpTool } from './services/mcp/utils.js'
 import { toolMatchesName, type Tool, type Tools } from './Tool.js'
 import { AgentTool } from './tools/AgentTool/AgentTool.js'
 import { SkillTool } from './tools/SkillTool/SkillTool.js'
@@ -353,9 +355,17 @@ export function assembleToolPool(
   permissionContext: ToolPermissionContext,
   mcpTools: Tools,
 ): Tools {
-  // FreeHand harness: no MCP tools, no harness extras — Bash only.
+  // FreeHand harness: Bash by default. MCP tools are opt-in per session
+  // (/freehand-mcp on); when off, their schemas never reach the model.
   if (isFreeHandMode()) {
-    return getTools(permissionContext)
+    const builtIns = getTools(permissionContext)
+    if (!isFreeHandMcpEnabled()) {
+      return builtIns
+    }
+    const allowedMcp = filterToolsByDenyRules(mcpTools, permissionContext).filter(
+      tool => isMcpTool(tool) && isFreeHandMcpToolAllowed(tool.name),
+    )
+    return uniqBy([...builtIns, ...allowedMcp], 'name')
   }
 
   const builtInTools = getTools(permissionContext)
@@ -397,7 +407,14 @@ export function getMergedTools(
   mcpTools: Tools,
 ): Tools {
   if (isFreeHandMode()) {
-    return getTools(permissionContext)
+    const builtIns = getTools(permissionContext)
+    if (!isFreeHandMcpEnabled()) {
+      return builtIns
+    }
+    const allowedMcp = filterToolsByDenyRules(mcpTools, permissionContext).filter(
+      tool => isMcpTool(tool) && isFreeHandMcpToolAllowed(tool.name),
+    )
+    return uniqBy([...builtIns, ...allowedMcp], 'name')
   }
 
   const builtInTools = getTools(permissionContext)

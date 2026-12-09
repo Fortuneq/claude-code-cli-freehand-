@@ -1135,7 +1135,23 @@ export function useTypeahead({
 
   // Handle enter key press - apply and execute suggestions
   const handleEnter = useCallback(() => {
-    if (selectedSuggestion < 0 || suggestions.length === 0) return;
+    // If the user typed a complete, known slash command, Enter should execute
+    // it even when the suggestion list has no selected row (selectedSuggestion
+    // is -1). Without this, Enter silently does nothing until Tab is pressed.
+    if (selectedSuggestion < 0 || suggestions.length === 0) {
+      const trimmed = input.trim();
+      if (trimmed.startsWith('/')) {
+        const name = trimmed.slice(1).split(/\s+/)[0];
+        const command = commands.find(
+          c => c.name === name || ((c as { aliases?: string[] }).aliases ?? []).includes(name),
+        );
+        if (command) {
+          onSubmit(trimmed, true);
+          clearSuggestions();
+        }
+      }
+      return;
+    }
     const suggestion = suggestions[selectedSuggestion];
     if (suggestionType === 'command' && selectedSuggestion < suggestions.length) {
       if (suggestion) {

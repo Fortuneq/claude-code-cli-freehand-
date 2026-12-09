@@ -7,6 +7,8 @@ import goodClaude from './commands/good-claude/index.js'
 import issue from './commands/issue/index.js'
 import feedback from './commands/feedback/index.js'
 import clear from './commands/clear/index.js'
+import chromeMcp from './commands/chrome-mcp/index.js'
+import freehandMcp from './commands/freehand-mcp/index.js'
 import color from './commands/color/index.js'
 import commit from './commands/commit.js'
 import copy from './commands/copy/index.js'
@@ -263,6 +265,8 @@ const COMMANDS = memoize((): Command[] => [
   btw,
   chrome,
   clear,
+  chromeMcp,
+  freehandMcp,
   color,
   compact,
   config,

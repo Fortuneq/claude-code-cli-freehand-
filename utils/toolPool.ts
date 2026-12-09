@@ -5,6 +5,7 @@ import { COORDINATOR_MODE_ALLOWED_TOOLS } from '../constants/tools.js'
 import { isMcpTool } from '../services/mcp/utils.js'
 import type { Tool, ToolPermissionContext, Tools } from '../Tool.js'
 import { isFreeHandMode } from './harnessMode.js'
+import { isFreeHandMcpEnabled, isFreeHandMcpToolAllowed } from './freehandMcp.js'
 
 // MCP tool name suffixes for PR activity subscription. These are lightweight
 // orchestration actions the coordinator calls directly rather than delegating
@@ -58,10 +59,16 @@ export function mergeAndFilterTools(
   assembled: Tools,
   mode: ToolPermissionContext['mode'],
 ): Tools {
-  // FreeHand harness: Bash is the only tool; drop MCP/sdk/startup tools.
+  // FreeHand harness: Bash by default; MCP tools are opt-in per session.
   if (isFreeHandMode()) {
     return uniqBy(
-      [...initialTools, ...assembled].filter(t => t.name === 'Bash'),
+      [...initialTools, ...assembled].filter(
+        t =>
+          t.name === 'Bash' ||
+          (isFreeHandMcpEnabled() &&
+            isMcpTool(t) &&
+            isFreeHandMcpToolAllowed(t.name)),
+      ),
       'name',
     )
   }

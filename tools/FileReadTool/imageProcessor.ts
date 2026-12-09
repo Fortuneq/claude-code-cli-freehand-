@@ -43,8 +43,14 @@ export async function getImageProcessor(): Promise<SharpFunction> {
     // Try to load the native image processor first
     try {
       // Use the native image processor module
-      const imageProcessor = await import('image-processor-napi')
+      const imageProcessor = (await import('image-processor-napi')) as {
+        sharp?: SharpFunction
+        default?: SharpFunction
+      }
       const sharp = imageProcessor.sharp || imageProcessor.default
+      if (typeof sharp !== 'function') {
+        throw new Error('native image processor has no usable export')
+      }
       imageProcessorModule = { default: sharp }
       return sharp
     } catch {

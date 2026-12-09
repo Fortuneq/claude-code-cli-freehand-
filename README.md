@@ -60,7 +60,13 @@ security add-generic-password -U -s opencode-api -a "$USER" -w
 (`*.freehand.json`) и может через `Bash` сокращать/переписывать его — следующий
 запрос уходит уже с её версией. Внизу TUI видно `ctx <токены> / <окно> · <процент>%`,
 а `/cost` показывает стоимость. Как и upstream FreeHand, `Bash`-команды
-выполняются без подтверждения: используйте контейнер/VM для недоверенного кода. Переключаться можно флагами
+выполняются без подтверждения: используйте контейнер/VM для недоверенного кода.
+
+MCP в FreeHand включается по требованию: `/freehand-mcp on` (или
+`/freehand-mcp on chrome-mcp`), выключается `/freehand-mcp off`. Chrome —
+через `/chrome-mcp` (mcp-chrome или browser-use). Голос — локальный
+Whisper-совместимый endpoint (`CLAUDE_CODE_VOICE_STT_URL`). Подробности в
+`BUILD.md`. Переключаться можно флагами
 `--provider anthropic|opencode` и `--harness claude|freehand`.
 
 ## Технологический стек

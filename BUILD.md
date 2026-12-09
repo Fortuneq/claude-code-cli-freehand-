@@ -150,6 +150,76 @@ curl -s https://opencode.ai/inference/go/v1/models \
 Детали адаптации промпта и отличия от upstream — в
 [`docs/FREEHAND.md`](docs/FREEHAND.md).
 
+## MCP по требованию (FreeHand)
+
+В FreeHand MCP-инструменты по умолчанию не попадают в контекст. Включение —
+на текущую сессию:
+
+```text
+/freehand-mcp          # статус
+/freehand-mcp on       # все настроенные MCP-серверы
+/freehand-mcp on chrome-mcp,browser-use   # только эти серверы
+/freehand-mcp off      # убрать из контекста
+```
+
+Для неинтерактивного запуска:
+
+```bash
+CLAUDE_CODE_FREEHAND_MCP=1 CLAUDE_CODE_FREEHAND_MCP_SERVERS=chrome-mcp ...
+```
+
+`/freehand-mcp on` без списка серверов подтянет все MCP-инструменты (у автора
+это ~80 atlassian/whiteboard — это заметный расход контекста). Указывайте
+серверы явно, если нужен только браузер.
+
+## Chrome
+
+Встроенный `--chrome` в этом дампе — заглушка (`@ant/claude-for-chrome-mcp`) и
+требует подписку claude.ai. Рабочий путь — сторонний MCP:
+
+**mcp-chrome** (HTTP, расширение Chrome):
+
+```text
+1. расширение из github.com/hangwin/mcp-chrome/releases → chrome://extensions → Load unpacked
+2. npm i -g mcp-chrome-bridge && mcp-chrome-bridge register
+3. /chrome-mcp
+```
+
+**browser-use** (stdio, CLI + MCP):
+
+```text
+1. uv tool install browser-use && browser-use skill install
+2. chrome://inspect/#remote-debugging → включить галочку
+3. /chrome-mcp browser-use
+```
+
+`/chrome-mcp` динамически добавляет сервер и включает MCP только для него.
+Инструменты появятся в следующем запросе. В FreeHand можно вообще не включать
+MCP и вызывать `browser-use` через `Bash`.
+
+## Голос (локальный STT)
+
+Сборка включает `VOICE_MODE`. Запись идёт через ffmpeg (macOS avfoundation),
+SoX или arecord; `audio-capture-napi` — пустышка, но есть fallback.
+
+Локальный Whisper-совместимый endpoint:
+
+```bash
+export CLAUDE_CODE_VOICE_STT_URL=http://127.0.0.1:8000/v1/audio/transcriptions
+export CLAUDE_CODE_VOICE_STT_MODEL=whisper-1          # optional
+export CLAUDE_CODE_VOICE_STT_API_KEY=...              # optional Bearer
+```
+
+Подойдёт `faster-whisper-server`, `whisper.cpp` с OpenAI-совместимой обёрткой
+или любой сервер, принимающий multipart `file` + `model` и возвращающий
+`{"text": "..."}`. Использование: `/voice`, затем удерживать **Space**.
+
+## Картинки
+
+`image-processor-napi` — npm-пустышка; добавлен guard и fallback на `sharp`.
+Проверено: PNG 3000×2000 → 2000×1333, лимиты соблюдаются. В FreeHand картинка
+добавляется как Anthropic image-блок в редактируемый JSON.
+
 ## Как из дампа получилась сборка
 
 В исходном дампе не было ни `package.json`, ни `tsconfig.json`, и отсутствовала
