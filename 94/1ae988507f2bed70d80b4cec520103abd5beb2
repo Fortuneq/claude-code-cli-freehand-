@@ -1,0 +1,33 @@
+tsconfig.json
+  s_7d63b4db85a108::t_edaa537a3a3872 23-25
+BUILD.md
+  s_7d63b4db85a108::t_75a39c6d58a34b 92,142-144,166-168
+components/PromptInput/PromptInputFooter.tsx
+  s_7d63b4db85a108::t_39beec03bd15d2 9,19,21-23,31-36,116-125,164
+docs/FREEHAND.md
+  s_7d63b4db85a108::t_75a39c6d58a34b 115-116
+constants/freehandPrompt.ts
+  s_7d63b4db85a108::t_c36faf15fd7b9e 21
+README.md
+  s_7d63b4db85a108::t_75a39c6d58a34b 61-62
+utils/context.ts
+  s_7d63b4db85a108::t_0f0b0420821660 60-62
+utils/model/providerMode.ts
+  s_7d63b4db85a108::t_946ba53410f2e9 136-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "941ae988507f2bed70d80b4cec520103abd5beb2",
+  "prompts": {},
+  "sessions": {
+    "s_7d63b4db85a108": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "910233eb-68f1-4237-a007-ca6c0368aa91",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "vlad <Fortuneq@bwg-io.site>"
+    }
+  }
+}
