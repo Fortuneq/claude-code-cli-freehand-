@@ -172,47 +172,45 @@ CLAUDE_CODE_FREEHAND_MCP=1 CLAUDE_CODE_FREEHAND_MCP_SERVERS=chrome-mcp ...
 это ~80 atlassian/whiteboard — это заметный расход контекста). Указывайте
 серверы явно, если нужен только браузер.
 
-## Chrome
+## Chrome (встроенный, без расширения)
 
-Встроенный `--chrome` в этом дампе — заглушка (`@ant/claude-for-chrome-mcp`) и
-требует подписку claude.ai. Рабочий путь — сторонний MCP:
-
-**mcp-chrome** (HTTP, расширение Chrome):
-
-```text
-1. расширение из github.com/hangwin/mcp-chrome/releases → chrome://extensions → Load unpacked
-2. npm i -g mcp-chrome-bridge && mcp-chrome-bridge register
-3. /chrome-mcp
-```
-
-**browser-use** (stdio, CLI + MCP):
+В форке вместо заглушки `@ant/claude-for-chrome-mcp` работает собственный
+Chrome MCP-сервер на Chrome DevTools Protocol. Расширение и подписка claude.ai
+не нужны.
 
 ```text
-1. uv tool install browser-use && browser-use skill install
-2. chrome://inspect/#remote-debugging → включить галочку
-3. /chrome-mcp browser-use
+./bin/oc-freehand --chrome          # сразу с Chrome-инструментами
+/chrome-mcp                         # включить Chrome MCP на текущую сессию
 ```
 
-`/chrome-mcp` динамически добавляет сервер и включает MCP только для него.
-Инструменты появятся в следующем запросе. В FreeHand можно вообще не включать
-MCP и вызывать `browser-use` через `Bash`.
+Сервер подключается к `http://127.0.0.1:9222`; если порт закрыт — сам запускает
+Chrome с отдельным профилем (`~/.claude/chrome-cdp-profile`) и remote debugging.
+Для входа в свои аккаунты запустите свой Chrome с
+`--remote-debugging-port=9222` (или задайте `CLAUDE_CODE_CHROME_URL`).
+`--chrome` автоматически включает MCP только для сервера `chrome`, без
+`mcp add` и ручного `/freehand-mcp`.
 
-## Голос (локальный STT)
+Инструменты: `chrome_tabs`, `chrome_new_tab`, `chrome_close_tab`,
+`chrome_navigate`, `chrome_get_text`, `chrome_evaluate`, `chrome_click`,
+`chrome_fill`, `chrome_screenshot`.
 
-Сборка включает `VOICE_MODE`. Запись идёт через ffmpeg (macOS avfoundation),
-SoX или arecord; `audio-capture-napi` — пустышка, но есть fallback.
+Альтернативы: `/chrome-mcp mcp-chrome` (расширение Chrome) и
+`/chrome-mcp browser-use` (Python CLI). Обе — опциональны.
 
-Локальный Whisper-совместимый endpoint:
+## Голос — выключен
+
+`VOICE_MODE` не входит в сборку по умолчанию: команда `/voice` не
+регистрируется, голосовые инструменты в контекст не попадают.
+
+Код локального STT (ffmpeg/SoX + Whisper-совместимый endpoint) остался для
+экспериментов. Собрать с голосом:
 
 ```bash
+CLAUDE_CODE_FEATURES=VOICE_MODE bun run build:compile
 export CLAUDE_CODE_VOICE_STT_URL=http://127.0.0.1:8000/v1/audio/transcriptions
-export CLAUDE_CODE_VOICE_STT_MODEL=whisper-1          # optional
-export CLAUDE_CODE_VOICE_STT_API_KEY=...              # optional Bearer
 ```
 
-Подойдёт `faster-whisper-server`, `whisper.cpp` с OpenAI-совместимой обёрткой
-или любой сервер, принимающий multipart `file` + `model` и возвращающий
-`{"text": "..."}`. Использование: `/voice`, затем удерживать **Space**.
+По умолчанию голос недоступен.
 
 ## Картинки
 
@@ -251,7 +249,7 @@ python3 scripts/stubgen.py .
 
 - Дамп неполный: часть команд, скиллов и внутренних пакетов отсутствует.
 - Нет проверки типов — сборка идёт через bundler Bun без `tsc`.
-- Приватные `@ant/*` (computer-use, Chrome MCP) — заглушки.
+- Приватные `@ant/*` (computer-use) — заглушки; встроенный Chrome MCP — свой.
 - Автообновление отключено в лаунчере (`DISABLE_AUTOUPDATER=1`): иначе
   бинарник может замениться официальным Claude Code.
 - Исходный код принадлежит Anthropic, PBC. Репозиторий — исследовательский;

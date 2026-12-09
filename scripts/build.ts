@@ -17,7 +17,7 @@ const VERSION = process.env.CLAUDE_CODE_BUILD_VERSION ?? '2.1.340-freehand'
 const OUTDIR = process.env.BUILD_OUTDIR ?? 'dist'
 const compile = process.argv.includes('--compile')
 const featureEnv = process.env.CLAUDE_CODE_FEATURES
-const features = (featureEnv === undefined ? 'VOICE_MODE' : featureEnv)
+const features = (featureEnv === undefined ? '' : featureEnv)
   .split(',')
   .map(s => s.trim())
   .filter(Boolean)

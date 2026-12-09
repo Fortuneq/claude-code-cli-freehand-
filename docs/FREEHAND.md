@@ -84,7 +84,7 @@ CLAUDE_CODE_DISABLE_CLAUDE_MDS=1
   `/freehand-mcp on [servers]` (по умолчанию в контекст не попадают);
 - `context.ts` не добавляет git-снимок и `CLAUDE.md`;
 - `services/api/claude.ts` не добавляет `AGENT_SDK_PREFIX` и billing-заголовок;
-- `/chrome-mcp` динамически подключает Chrome MCP (mcp-chrome/browser-use);
+- `/chrome-mcp` подключает встроенный Chrome MCP (CDP); внешние mcp-chrome/browser-use — опционально;
 - `utils/freehandContext.ts` синхронизирует редактируемый контекст.
 
 ## Проверка

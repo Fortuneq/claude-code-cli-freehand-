@@ -22,12 +22,9 @@ async function _temp() {
     return null;
   }
   if (true && !isClaudeAISubscriber()) {
-    return {
-      key: "chrome-requires-subscription",
-      jsx: <Text color="error">Claude in Chrome requires a claude.ai subscription</Text>,
-      priority: "immediate",
-      timeoutMs: 5000
-    };
+    // This fork ships an embedded CDP Chrome MCP server; no claude.ai
+    // subscription is required. Do not nag at startup.
+    return null;
   }
   const installed = await isChromeExtensionInstalled();
   if (!installed && !isRunningOnHomespace()) {

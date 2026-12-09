@@ -81,6 +81,14 @@ async function main(): Promise<void> {
     console.log(prompt.join('\n'));
     return;
   }
+  if (process.argv[2] === '--chrome-mcp-server') {
+    profileCheckpoint('cli_chrome_mcp_server_path');
+    const {
+      runEmbeddedChromeMcpServer
+    } = await import('../chrome/mcpServer.js');
+    await runEmbeddedChromeMcpServer();
+    return;
+  }
   if (process.argv[2] === '--claude-in-chrome-mcp') {
     profileCheckpoint('cli_claude_in_chrome_mcp_path');
     const {

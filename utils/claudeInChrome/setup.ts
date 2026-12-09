@@ -1,4 +1,3 @@
-import { BROWSER_TOOLS } from '@ant/claude-for-chrome-mcp'
 import { chmod, mkdir, readFile, writeFile } from 'fs/promises'
 import { homedir } from 'os'
 import { join } from 'path'
@@ -29,6 +28,9 @@ import {
   openInChrome,
 } from './common.js'
 import { getChromeSystemPrompt } from './prompt.js'
+import { EMBEDDED_CHROME_PROMPT, EMBEDDED_CHROME_SERVER_NAME, EMBEDDED_CHROME_TOOL_NAMES, getEmbeddedChromeMcpConfig } from '../../chrome/embeddedChrome.js'
+import { isFreeHandMode } from '../harnessMode.js'
+import { setFreeHandMcpEnabled, setFreeHandMcpServers } from '../freehandMcp.js'
 import { isChromeExtensionInstalledPortable } from './setupPortable.js'
 
 const CHROME_EXTENSION_RECONNECT_URL = 'https://clau.de/chrome/reconnect'
@@ -47,6 +49,14 @@ export function shouldEnableClaudeInChrome(chromeFlag?: boolean): boolean {
     return true
   }
   if (chromeFlag === false) {
+    return false
+  }
+
+  // Embedded Chrome (this fork): explicit env opt-in.
+  if (isEnvTruthy(process.env.CLAUDE_CODE_CHROME)) {
+    return true
+  }
+  if (isEnvTruthy(process.env.CLAUDE_CODE_NO_EMBEDDED_CHROME)) {
     return false
   }
 
@@ -93,80 +103,17 @@ export function setupClaudeInChrome(): {
   allowedTools: string[]
   systemPrompt: string
 } {
-  const isNativeBuild = isInBundledMode()
-  const allowedTools = BROWSER_TOOLS.map(
-    tool => `mcp__claude-in-chrome__${tool.name}`,
-  )
-
-  const env: Record<string, string> = {}
-  if (getSessionBypassPermissionsMode()) {
-    env.CLAUDE_CHROME_PERMISSION_MODE = 'skip_all_permission_checks'
+  // Embedded CDP server. No browser extension, no claude.ai subscription.
+  if (isFreeHandMode()) {
+    setFreeHandMcpServers([EMBEDDED_CHROME_SERVER_NAME])
+    setFreeHandMcpEnabled(true)
   }
-  const hasEnv = Object.keys(env).length > 0
-
-  if (isNativeBuild) {
-    // Create a wrapper script that calls the same binary with --chrome-native-host. This
-    // is needed because the native host manifest "path" field cannot contain arguments.
-    const execCommand = `"${process.execPath}" --chrome-native-host`
-
-    // Run asynchronously without blocking; best-effort so swallow errors
-    void createWrapperScript(execCommand)
-      .then(manifestBinaryPath =>
-        installChromeNativeHostManifest(manifestBinaryPath),
-      )
-      .catch(e =>
-        logForDebugging(
-          `[Claude in Chrome] Failed to install native host: ${e}`,
-          { level: 'error' },
-        ),
-      )
-
-    return {
-      mcpConfig: {
-        [CLAUDE_IN_CHROME_MCP_SERVER_NAME]: {
-          type: 'stdio' as const,
-          command: process.execPath,
-          args: ['--claude-in-chrome-mcp'],
-          scope: 'dynamic' as const,
-          ...(hasEnv && { env }),
-        },
-      },
-      allowedTools,
-      systemPrompt: getChromeSystemPrompt(),
-    }
-  } else {
-    const __filename = fileURLToPath(import.meta.url)
-    const __dirname = join(__filename, '..')
-    const cliPath = join(__dirname, 'cli.js')
-
-    void createWrapperScript(
-      `"${process.execPath}" "${cliPath}" --chrome-native-host`,
-    )
-      .then(manifestBinaryPath =>
-        installChromeNativeHostManifest(manifestBinaryPath),
-      )
-      .catch(e =>
-        logForDebugging(
-          `[Claude in Chrome] Failed to install native host: ${e}`,
-          { level: 'error' },
-        ),
-      )
-
-    const mcpConfig = {
-      [CLAUDE_IN_CHROME_MCP_SERVER_NAME]: {
-        type: 'stdio' as const,
-        command: process.execPath,
-        args: [`${cliPath}`, '--claude-in-chrome-mcp'],
-        scope: 'dynamic' as const,
-        ...(hasEnv && { env }),
-      },
-    }
-
-    return {
-      mcpConfig,
-      allowedTools,
-      systemPrompt: getChromeSystemPrompt(),
-    }
+  return {
+    mcpConfig: {
+      [EMBEDDED_CHROME_SERVER_NAME]: getEmbeddedChromeMcpConfig(),
+    },
+    allowedTools: EMBEDDED_CHROME_TOOL_NAMES,
+    systemPrompt: EMBEDDED_CHROME_PROMPT,
   }
 }
 

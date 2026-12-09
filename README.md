@@ -63,9 +63,9 @@ security add-generic-password -U -s opencode-api -a "$USER" -w
 выполняются без подтверждения: используйте контейнер/VM для недоверенного кода.
 
 MCP в FreeHand включается по требованию: `/freehand-mcp on` (или
-`/freehand-mcp on chrome-mcp`), выключается `/freehand-mcp off`. Chrome —
-через `/chrome-mcp` (mcp-chrome или browser-use). Голос — локальный
-Whisper-совместимый endpoint (`CLAUDE_CODE_VOICE_STT_URL`). Подробности в
+`/freehand-mcp on chrome-mcp`), выключается `/freehand-mcp off`. Chrome
+встроен: `./bin/oc-freehand --chrome` или `/chrome-mcp` — свой CDP-сервер,
+без расширения и подписки. Голос в этой сборке выключен. Подробности в
 `BUILD.md`. Переключаться можно флагами
 `--provider anthropic|opencode` и `--harness claude|freehand`.
 
