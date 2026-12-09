@@ -1,0 +1,55 @@
+commands.ts
+  s_7d63b4db85a108::t_42b13ee71e22e7 10-11,268-269
+BUILD.md
+  s_7d63b4db85a108::t_949b8084b5b1bd 153-222
+commands/chrome-mcp/index.ts
+  s_7d63b4db85a108::t_062391373b4b26 1-12
+services/voiceStreamSTT.ts
+  s_7d63b4db85a108::t_73946932edf3e5 99-102,113-210,217-223
+tools/FileReadTool/imageProcessor.ts
+  s_7d63b4db85a108::t_4302af444672af 46-49,51-53
+scripts/build.ts
+  s_7d63b4db85a108::t_11c2dfd1128703 19-20
+README.md
+  s_7d63b4db85a108::t_949b8084b5b1bd 63-69
+commands/chrome-mcp/chromeMcp.ts
+  s_7d63b4db85a108::t_062391373b4b26 1-47,49-113
+  s_7d63b4db85a108::t_1bb44f98d45e58 48
+constants/freehandPrompt.ts
+  s_7d63b4db85a108::t_df3d3f3b3d1da2 15-16,37-45
+hooks/useTypeahead.tsx
+  s_7d63b4db85a108::t_922bf1f1033a8a 1138-1142,1144-1154
+  s_7d63b4db85a108::t_af9088862ce448 1143
+utils/freehandMcp.ts
+  s_7d63b4db85a108::t_1eeb7003e05fcb 12-13,15,19-20,24,29-33
+  s_7d63b4db85a108::t_f96af80426566d 1-11,14,16-18,21-23,25-28,34-45
+tools.ts
+  s_7d63b4db85a108::t_f99adfb82929c5 3-4,358-359,361-368,410-417
+docs/FREEHAND.md
+  s_7d63b4db85a108::t_964de6135a5a4b 83-84,87
+commands/freehand-mcp/freehandMcp.ts
+  s_7d63b4db85a108::t_f96af80426566d 1-66
+utils/toolPool.ts
+  s_7d63b4db85a108::t_f99adfb82929c5 8,62,65-71
+services/voice.ts
+  s_7d63b4db85a108::t_4054636f6c2975 22,24,27-44,254-255,282-287,361,411-417,422-464
+  s_7d63b4db85a108::t_c2e4dbb4852ab3 465-466
+commands/freehand-mcp/index.ts
+  s_7d63b4db85a108::t_f96af80426566d 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bf41b68dc126315cbb1893efb41c54c89bcbba5f",
+  "prompts": {},
+  "sessions": {
+    "s_7d63b4db85a108": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "910233eb-68f1-4237-a007-ca6c0368aa91",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "vlad <Fortuneq@bwg-io.site>"
+    }
+  }
+}
