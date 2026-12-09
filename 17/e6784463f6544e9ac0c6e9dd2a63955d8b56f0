@@ -1,0 +1,43 @@
+commands/chrome-mcp/chromeMcp.ts
+  s_7d63b4db85a108::t_0bcaab6d0eeebb 4-7,14,26-30,32-33,35-38,54,56,61-63,65-72,74-91,98,100-102,108-111,116-117
+README.md
+  s_7d63b4db85a108::t_cdf99b7b9e9084 66-68
+entrypoints/cli.tsx
+  s_7d63b4db85a108::t_1634b1a521a135 84-91
+chrome/embeddedChrome.ts
+  s_7d63b4db85a108::t_a4b479afb51b65 1-63
+chrome/cdp.ts
+  s_7d63b4db85a108::t_4405bf9c86116e 1-288
+BUILD.md
+  s_7d63b4db85a108::t_cdf99b7b9e9084 175,177-179,182-183,186-191,193-195,197-198,200,202-203,205-206,209,213,252
+docs/FREEHAND.md
+  s_7d63b4db85a108::t_cdf99b7b9e9084 87
+hooks/useChromeExtensionNotification.tsx
+  s_7d63b4db85a108::t_cbc84a14b05c11 25-27
+skills/bundled/claudeInChrome.ts
+  s_7d63b4db85a108::t_1634b1a521a135 1-2,7,10,12
+main.tsx
+  s_7d63b4db85a108::t_1634b1a521a135 1546
+utils/claudeInChrome/setup.ts
+  s_7d63b4db85a108::t_1634b1a521a135 31-33,55-62,106-109,111-116
+scripts/build.ts
+  s_7d63b4db85a108::t_1634b1a521a135 20
+chrome/mcpServer.ts
+  s_7d63b4db85a108::t_a4b479afb51b65 1-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "17e6784463f6544e9ac0c6e9dd2a63955d8b56f0",
+  "prompts": {},
+  "sessions": {
+    "s_7d63b4db85a108": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "910233eb-68f1-4237-a007-ca6c0368aa91",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "vlad <Fortuneq@bwg-io.site>"
+    }
+  }
+}
