@@ -1,0 +1,27 @@
+install.sh
+  s_7d63b4db85a108::t_02b2d87daf7200 18,43-51,75-78,87-100,112,115-117,140,142-147,149-156
+  s_7d63b4db85a108::t_9b1c3432ae739b 174
+  s_7d63b4db85a108::t_35a7bb40020893 17,184
+README.md
+  s_7d63b4db85a108::t_16a7efd9a8bc9d 9-29,89-90
+INSTALL.md
+  s_7d63b4db85a108::t_2a4d2306c055c6 1-140
+BUILD.md
+  s_7d63b4db85a108::t_2663178ecc349f 8-25,215-223,225-226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "888fbe92cac41d086de0ae84c664055eb5d64a44",
+  "prompts": {},
+  "sessions": {
+    "s_7d63b4db85a108": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "910233eb-68f1-4237-a007-ca6c0368aa91",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "vlad <Fortuneq@bwg-io.site>"
+    }
+  }
+}
