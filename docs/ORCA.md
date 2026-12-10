@@ -1,77 +1,99 @@
 # Orca как десктопная оболочка
 
-[Orca](https://github.com/stablyai/orca) — open-source agent IDE: он запускает
+[Orca](https://github.com/stablyai/orca) — open-source agent IDE: запускает
 CLI-агентов (Claude Code, Codex, OpenCode и др.) в графическом окне. Это не
-Claude Desktop и не клиент Anthropic API, но наш форк можно подключить как
-«Claude Code»-агента через per-agent command override.
+Claude Desktop, но сюда можно подключить обычный `oc claude` — официальный
+Claude Code с OpenCode-ключом.
 
-## Схема
+## Вариант 1 — официальный Claude Code (`oc claude`)
+
+Схема:
 
 ```text
-Orca (Electron GUI)
-  └── Claude Code agent
-        └── ~/.local/bin/oc-freehand   # наш wrapper: OpenCode + FreeHand
-              └── claude-freehand --provider opencode --harness freehand
+Orca (GUI)
+  └── Claude agent (surface: Terminal)
+        └── ~/.local/bin/oc-claude
+              └── claude (официальный CLI) + ANTHROPIC_* OpenCode env
 ```
 
-Orca в роли оболочки, наш бинарник — в роли агента. Ключ OpenCode и модель
-берутся из `~/.config/claude-freehand/env` / Keychain, как обычно.
-
-## Настройка
-
-1. Установи Orca:
+### 1. Установить wrapper
 
 ```bash
-brew install --cask stablyai/orca/orca
-# или https://orca.dev/download
+./scripts/install-oc-claude.sh
+# или вручную:
+cp scripts/oc-claude ~/.local/bin/oc-claude
+chmod +x ~/.local/bin/oc-claude
 ```
 
-2. Установи наш билд (`install.sh`) и проверь:
+`oc-claude` делает то же, что твоя функция `oc`: берёт ключ из Keychain
+(`opencode-api`), `secret-tool` или
+`~/.config/claude-freehand/opencode.key`, выставляет
+`ANTHROPIC_BASE_URL=https://opencode.ai/inference/go/anthropic`,
+`ANTHROPIC_AUTH_TOKEN`, модели `deepseek-v4.1-flash` (или `OC_MODEL`) и
+запускает официальный `claude`.
+
+Проверка:
 
 ```bash
-oc-freehand --version
+oc-claude --version
+oc-claude -p "Reply with exactly: OK" --max-turns 1
 ```
 
-3. В Orca: **Settings → Agents → Claude Code → per-agent launch defaults**
-   (в разных версиях — «Launch defaults» / «Command and Arguments»).
+### 2. Настроить Orca
 
-   - **Command**: абсолютный путь к wrapper:
+**Settings → Agents → Claude** (per-agent launch defaults):
 
-     ```text
-     /Users/<you>/.local/bin/oc-freehand
-     ```
+- **Command**: `/Users/<you>/.local/bin/oc-claude`
+- **Arguments**: оставь `--dangerously-skip-permissions` (так Orca не будет
+  спотыкаться о permission-диалоги) или очисти, если хочешь подтверждения.
+- **Открывать Claude как**: **Командная строка** (Terminal).
+  Structured Chat Orca использует нативный Anthropic-runtime и с OpenCode
+  выдаёт «Claude isn't signed in» — для OpenCode нужен terminal surface.
+- **AI Provider Accounts → Опрос использования Claude**: выключить. С OpenCode
+  эти цифры всё равно не относятся к Anthropic.
 
-   - **Arguments**: `--chrome` (если нужны встроенные Chrome-инструменты),
-     иначе оставь пустым.
-   - **Environment**: включи «Use your shell environment» (по умолчанию), чтобы
-     wrapper видел `PATH` и конфиг.
-   - **Chat | CLI**: выбери CLI или Chat. Для кастомной команды Orca может
-     использовать terminal-backed Chat UI вместо structured native chat — это
-     нормально, CLI-протокол тот же.
+После изменения поля Command нажми **Tab** (или кликни в другое поле), чтобы
+значение сохранилось.
 
-4. Открой worktree и запусти агента **Claude Code**. В терминале Orca должен
-   появиться наш FreeHand/OpenCode-интерфейс.
+### 3. Проверка
 
-## Ограничения
+В Orca открой workspace и запусти Claude либо из CLI:
 
-- Orca's Claude account/usage tracking рассчитан на Anthropic-логин. С OpenCode
-  эти цифры будут пустыми/неточными — не ориентируйся на них.
-- При кастомной команде Orca может отключить structured native chat и
-  использовать terminal-backed Chat UI. Функционально это тот же CLI.
-- Orca может передавать свои аргументы (`--settings`, permission-флаги и т.п.).
-  Наш форк — тот же Claude Code CLI, флаги поддерживаются; профиль OpenCode
-  применяется после применения settings-env.
-- Встроенный Chrome: добавь `--chrome` в Arguments; профиль выбирается внутри
-  сессии `/chrome-mcp profiles` / `/chrome-mcp profile "Profile 1"`.
-- Агент **OpenCode** в Orca — это обычный OpenCode CLI, а не наш форк. Чтобы
-  получить FreeHand/Chrome/кастомный контекст, используй слот **Claude Code** с
-  command override.
-- Это не официальная интеграция Orca с нашим форком; проверяй на своей версии
-  Orca. Механизм per-agent Command/Arguments документирован в
-  [Settings → Agents](https://orca.dev/docs/settings#agents).
+```bash
+orca agent launch --agent claude --worktree path:/path/to/project \
+  --prompt "Reply with exactly: OK" --json
+```
 
-## Альтернатива без Orca
+В терминале Orca появится ответ. Проверено: агент запускается через
+`oc-claude` и отвечает (`Ответ PERSISTED`).
 
-Если GUI не нужен — `oc-freehand` в терминале. Если нужен именно чат-клиент с
-OpenCode-ключом, см. обсуждение прокси/LiteLLM: Claude Desktop нативно такой
-ключ не принимает.
+### Ограничения
+
+- Structured Chat для Claude требует Anthropic-логина; с OpenCode используй
+  Terminal (per-agent «Командная строка»).
+- Orca's Claude usage/account tracking не будет отражать OpenCode.
+- При первом запуске в новой папке Claude спросит trust; Orca умеет пропускать
+  этот вопрос в настройках Folder trust.
+- Orca может добавлять свои аргументы; wrapper передаёт их официальному CLI.
+
+## Вариант 2 — наш форк (`oc-freehand`)
+
+Если нужен FreeHand-промпт, редактируемый контекст и встроенный Chrome:
+
+```text
+Orca Settings → Agents → Claude
+  Command:   /Users/<you>/.local/bin/oc-freehand
+  Arguments: --chrome
+  Открывать Claude как: Командная строка
+```
+
+`oc-freehand` — wrapper нашего билда (OpenCode + FreeHand). При кастомной
+команде Orca может использовать terminal-backed Chat UI вместо structured
+chat — это нормально. Подробнее: [`INSTALL.md`](../INSTALL.md).
+
+## Claude Desktop
+
+Нативное приложение Anthropic не принимает сторонний API key/base URL: оно
+привязано к claude.ai, а `claude_desktop_config.json` — только MCP-серверы.
+Поэтому OpenCode-ключ для модели там использовать нельзя; Orca — рабочий
+GUI-путь.

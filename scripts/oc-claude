@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Official Claude Code CLI with the OpenCode Go Anthropic-compatible backend.
+# Same environment as the `oc` zsh function, but executable for GUI apps (Orca).
+set -euo pipefail
+
+key="${OPENCODE_API_KEY:-}"
+if [ -z "$key" ] && [ "$(uname -s)" = "Darwin" ] && command -v security >/dev/null 2>&1; then
+  key="$(security find-generic-password -s opencode-api -a "$USER" -w 2>/dev/null || true)"
+fi
+if [ -z "$key" ] && command -v secret-tool >/dev/null 2>&1; then
+  key="$(secret-tool lookup service opencode-api 2>/dev/null || true)"
+fi
+if [ -z "$key" ]; then
+  for f in "${XDG_CONFIG_HOME:-$HOME/.config}/claude-freehand/opencode.key" "$HOME/.claude/opencode.key"; do
+    if [ -f "$f" ]; then
+      key="$(cat "$f")"
+      break
+    fi
+  done
+fi
+if [ -z "$key" ]; then
+  echo "OpenCode key not found (Keychain, secret-tool, or ~/.config/claude-freehand/opencode.key)." >&2
+  exit 1
+fi
+
+m="${OC_MODEL:-deepseek-v4.1-flash}"
+export ANTHROPIC_BASE_URL="https://opencode.ai/inference/go/anthropic"
+export ANTHROPIC_AUTH_TOKEN="$key"
+export ANTHROPIC_API_KEY=
+export ANTHROPIC_MODEL="$m"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="$m"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="$m"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="$m"
+export CLAUDE_CODE_SUBAGENT_MODEL="$m"
+export API_TIMEOUT_MS=600000
+
+bin="${CLAUDE_BIN:-claude}"
+command -v "$bin" >/dev/null 2>&1 || {
+  echo "Claude Code CLI not found: $bin" >&2
+  exit 1
+}
+exec "$bin" "$@"

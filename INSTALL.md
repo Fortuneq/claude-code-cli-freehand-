@@ -100,15 +100,23 @@ chmod 600 ~/.config/claude-freehand/opencode.key
 
 ## GUI-оболочка Orca
 
-[Orca](https://github.com/stablyai/orca) — open-source agent IDE. Наш wrapper
-подключается как агент **Claude Code**:
+[Orca](https://github.com/stablyai/orca) — open-source agent IDE. Можно
+подключить обычный `oc claude` (официальный Claude Code + OpenCode):
 
-- **Settings → Agents → Claude Code → per-agent launch defaults**
-- **Command**: `/Users/<you>/.local/bin/oc-freehand`
-- **Arguments**: `--chrome` (опционально)
-- **Environment**: Use your shell environment
+```bash
+./scripts/install-oc-claude.sh
+```
 
-Подробности и ограничения — [`docs/ORCA.md`](docs/ORCA.md).
+В Orca: **Settings → Agents → Claude → per-agent launch defaults**
+
+- **Command**: `/Users/<you>/.local/bin/oc-claude`
+- **Arguments**: `--dangerously-skip-permissions` (или пусто)
+- **Открывать Claude как**: **Командная строка** (structured Chat требует
+  Anthropic-логин)
+- **AI Provider Accounts → Опрос использования Claude**: выключить
+
+Альтернатива — наш форк: Command `~/.local/bin/oc-freehand`, Arguments
+`--chrome`. Подробности: [`docs/ORCA.md`](docs/ORCA.md).
 
 ## Внешние Chrome-бэкенды
 
