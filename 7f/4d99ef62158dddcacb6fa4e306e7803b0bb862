@@ -1,0 +1,25 @@
+docs/ORCA.md
+  s_7d63b4db85a108::t_1a761f46243b59 3,5-6,8-10,13-16,19,21-26,28-35,38-39,42-60,63-64,67-99
+scripts/install-oc-claude.sh
+  s_7d63b4db85a108::t_24438e10a2e719 1-12
+scripts/oc-claude
+  s_7d63b4db85a108::t_24438e10a2e719 1-42
+INSTALL.md
+  s_7d63b4db85a108::t_27b111a1d122f8 103-104,106-116,118-119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7f4d99ef62158dddcacb6fa4e306e7803b0bb862",
+  "prompts": {},
+  "sessions": {
+    "s_7d63b4db85a108": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "910233eb-68f1-4237-a007-ca6c0368aa91",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "vlad <Fortuneq@bwg-io.site>"
+    }
+  }
+}
