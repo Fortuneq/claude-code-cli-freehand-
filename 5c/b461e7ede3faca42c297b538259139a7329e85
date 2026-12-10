@@ -1,0 +1,23 @@
+docs/ORCA.md
+  s_7d63b4db85a108::t_f1314a6586ecc4 1-77
+INSTALL.md
+  s_7d63b4db85a108::t_598e26f176ca63 101-112
+README.md
+  s_7d63b4db85a108::t_f82d7f9ea948e7 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5cb461e7ede3faca42c297b538259139a7329e85",
+  "prompts": {},
+  "sessions": {
+    "s_7d63b4db85a108": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "910233eb-68f1-4237-a007-ca6c0368aa91",
+        "model": "deepseek-v4.1-flash"
+      },
+      "human_author": "vlad <Fortuneq@bwg-io.site>"
+    }
+  }
+}
