@@ -20,6 +20,7 @@ oc-freehand --chrome
 ```
 
 Подробности, lite-режим, профили Chrome и удаление — в [INSTALL.md](INSTALL.md).
+GUI-оболочка: Orca — [docs/ORCA.md](docs/ORCA.md).
 
 ## Видео-демо
 

@@ -98,6 +98,18 @@ printf '%s' 'sk-...' > ~/.config/claude-freehand/opencode.key
 chmod 600 ~/.config/claude-freehand/opencode.key
 ```
 
+## GUI-оболочка Orca
+
+[Orca](https://github.com/stablyai/orca) — open-source agent IDE. Наш wrapper
+подключается как агент **Claude Code**:
+
+- **Settings → Agents → Claude Code → per-agent launch defaults**
+- **Command**: `/Users/<you>/.local/bin/oc-freehand`
+- **Arguments**: `--chrome` (опционально)
+- **Environment**: Use your shell environment
+
+Подробности и ограничения — [`docs/ORCA.md`](docs/ORCA.md).
+
 ## Внешние Chrome-бэкенды
 
 ```bash
